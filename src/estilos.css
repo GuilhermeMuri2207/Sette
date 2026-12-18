@@ -248,6 +248,25 @@ li input.ed { flex: 1; height: 40px; border: 1.5px solid var(--cobalto); border-
 .onb-meta .repete input { width: 18px; height: 18px; }
 .onb .linha-form { max-width: 420px; }
 
+/* Resumo da semana passada */
+.resumo { background: var(--folha); border-radius: 14px; padding: 16px 18px 12px; margin-bottom: 22px; box-shadow: 0 0 0 1.5px var(--linha), inset 0 4px var(--cobalto); }
+.resumo-topo { display: flex; align-items: center; justify-content: space-between; margin-top: -4px; }
+.resumo-topo small { color: var(--grafite); font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+.resumo .fechar { height: 40px; border: 0; background: none; color: var(--grafite); font-weight: 600; font-size: 14px; padding: 0 4px 0 12px; }
+.resumo .fechar:hover { color: var(--tinta); }
+.resumo h2 { font-size: 24px; margin: 2px 0 6px; }
+.resumo-placar { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.resumo-placar b { font: 800 48px/1 var(--display); letter-spacing: -0.04em; color: var(--cobalto); font-variant-numeric: tabular-nums; }
+.resumo-placar b span { color: var(--tinta); opacity: 0.25; }
+.resumo-placar > span { color: var(--grafite); font-weight: 500; display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.resumo-placar em { font-style: normal; font-size: 14px; font-weight: 600; }
+.resumo-placar em.sobe { color: var(--cobalto); }
+.resumo-placar em.desce { color: var(--sinal); }
+.resumo ul { margin-top: 10px; }
+.resumo li { min-height: 0; padding: 9px 0; border-bottom: 1px dashed var(--linha); gap: 8px; font-size: 15px; display: block; }
+.resumo li:last-child { border-bottom: 0; }
+.resumo li i { display: inline-block; width: 6px; height: 14px; border-radius: 3px; margin-right: 8px; vertical-align: -1px; }
+
 /* Aviso de versão nova (fica acima das abas) */
 .aviso-versao { position: fixed; left: 50%; bottom: calc(86px + env(safe-area-inset-bottom)); transform: translateX(-50%); width: max-content; max-width: calc(100vw - 24px); background: var(--tinta); color: var(--papel); padding: 8px 8px 8px 16px; border-radius: 12px; display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 500; z-index: 8; }
 .aviso-versao span { margin-right: 6px; }

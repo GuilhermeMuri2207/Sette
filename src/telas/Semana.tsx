@@ -6,6 +6,7 @@ import { useAreas } from '../lib/areas'
 import { curta, semanaAtual, somaDias, ymd } from '../lib/datas'
 import { useToast } from '../components/Toast'
 import { GastoSemana } from '../components/GastoSemana'
+import { ResumoSemana } from '../components/ResumoSemana'
 
 const DIAS = ['seg', 'ter', 'qua', 'qui', 'sex', 'sáb', 'dom']
 
@@ -164,6 +165,7 @@ export function Semana({ uid }: { uid: string }) {
       </header>
 
       <main className="largura conteudo">
+        {semana === HOJE && metas.pronto && <ResumoSemana uid={uid} metas={metas.itens} />}
         {gastoAtivo !== false && <GastoSemana uid={uid} semana={semana} />}
 
         {areas.pronto && !areas.ativas.length ? (

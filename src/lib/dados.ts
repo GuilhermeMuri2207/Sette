@@ -49,6 +49,8 @@ export interface Ajustes {
   limiteSemana: number
   /** false = card de gasto livre escondido. Sem o campo (usuários antigos) = ligado. */
   gastoAtivo?: boolean
+  /** Segunda-feira da última semana cujo resumo foi fechado. */
+  resumoVisto?: string
 }
 export const AJUSTES_PADRAO: Ajustes = { limiteSemana: 210 }
 
@@ -59,9 +61,12 @@ export const ajustesDoc = (uid: string) => doc(db, 'usuarios', uid, 'config', 'g
 
 /** Ajustes do usuário (limite da semana etc.), com valores padrão. */
 export function useAjustes(uid: string) {
-  const [ajustes, setAjustes] = useState<Ajustes>(AJUSTES_PADRAO)
+  const [ajustes, setAjustes] = useState<Ajustes & { carregado: boolean }>({ ...AJUSTES_PADRAO, carregado: false })
   useEffect(
-    () => onSnapshot(ajustesDoc(uid), (d) => setAjustes({ ...AJUSTES_PADRAO, ...(d.data() as Partial<Ajustes> | undefined) })),
+    () =>
+      onSnapshot(ajustesDoc(uid), (d) =>
+        setAjustes({ ...AJUSTES_PADRAO, ...(d.data() as Partial<Ajustes> | undefined), carregado: true }),
+      ),
     [uid],
   )
   return ajustes
