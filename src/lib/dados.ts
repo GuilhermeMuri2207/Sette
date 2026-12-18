@@ -2,16 +2,8 @@ import { useEffect, useState } from 'react'
 import { collection, doc, onSnapshot, type QuerySnapshot, type DocumentData } from 'firebase/firestore'
 import { db } from '../firebase'
 
-export const AREAS = [
-  { nome: 'Finanças', cor: '#00a862' },
-  { nome: 'Trabalho', cor: '#2f6fe4' },
-  { nome: 'Projetos pessoais', cor: '#8b5cf6' },
-  { nome: 'Saroma', cor: '#d9468f' },
-  { nome: 'Vida pessoal', cor: '#f08a24' },
-] as const
-
-export type Area = (typeof AREAS)[number]['nome']
-export const corDa = (a: string) => AREAS.find((x) => x.nome === a)?.cor ?? '#00a862'
+/** Id da área (ver lib/areas.tsx). As áreas antigas usam o nome antigo como id. */
+export type Area = string
 
 export type Origem = '' | 'recorrente' | 'pendente'
 

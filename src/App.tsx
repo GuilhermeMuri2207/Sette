@@ -3,6 +3,7 @@ import { onAuthStateChanged, type User } from 'firebase/auth'
 import { auth } from './firebase'
 import { Login } from './components/Login'
 import { ToastProvider } from './components/Toast'
+import { AreasProvider } from './lib/areas'
 import { Semana } from './telas/Semana'
 import { Ano } from './telas/Ano'
 import { Config } from './telas/Config'
@@ -35,6 +36,7 @@ export default function App() {
 
   return (
     <ToastProvider>
+      <AreasProvider uid={user.uid}>
       <div className="app">
         {tela === 'semana' && <Semana uid={user.uid} />}
         {tela === 'ano' && <Ano uid={user.uid} />}
@@ -47,6 +49,7 @@ export default function App() {
           ))}
         </nav>
       </div>
+      </AreasProvider>
     </ToastProvider>
   )
 }

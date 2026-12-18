@@ -3,6 +3,8 @@ import { signOut, type User } from 'firebase/auth'
 import { doc, getDoc, getDocs, setDoc, writeBatch } from 'firebase/firestore'
 import { auth, db } from '../firebase'
 import { ajustesDoc, caminho, useAjustes } from '../lib/dados'
+import { AREAS_LEGADO, NOME_MAX, areasDoc, corLivre, type AreaCfg } from '../lib/areas'
+import { AreasConfig } from '../components/AreasConfig'
 import { ymd } from '../lib/datas'
 import { NOME_APP, VERSAO } from '../lib/app'
 
@@ -26,8 +28,10 @@ export function Config({ user }: { user: User }) {
     try {
       const dados = JSON.parse(await arquivo.text())
       let n = 0
+      const valoresArea = new Set<string>()
       for (const c of COLECOES) {
         const itens = Object.entries((dados[c] ?? {}) as Record<string, Record<string, unknown>>)
+        for (const [, d] of itens) if (typeof d.area === 'string' && d.area) valoresArea.add(d.area)
         // Lotes de até 400 escritas (o limite do Firestore é 500)
         for (let i = 0; i < itens.length; i += 400) {
           const lote = writeBatch(db)
@@ -37,10 +41,28 @@ export function Config({ user }: { user: User }) {
         }
       }
       if (dados.config) await setDoc(ajustesDoc(user.uid), dados.config, { merge: true })
+      await importarAreas(dados.areas?.lista, valoresArea)
       setStatus(`Backup restaurado: ${n} itens.`)
     } catch (e) {
       setStatus('Não deu pra importar: ' + (e as Error).message)
     }
+  }
+
+  /** Restaura as áreas do backup; backup antigo (sem áreas) só completa as que faltarem. */
+  async function importarAreas(doBackup: AreaCfg[] | undefined, valores: Set<string>) {
+    if (Array.isArray(doBackup) && doBackup.length) {
+      await setDoc(areasDoc(user.uid), { lista: doBackup })
+      return
+    }
+    const atual = (await getDoc(areasDoc(user.uid))).get('lista') as AreaCfg[] | undefined
+    const lista = atual ? atual.slice() : []
+    const faltando = [...valores].filter((v) => !lista.some((a) => a.id === v))
+    if (!faltando.length) return
+    for (const v of faltando) {
+      const antiga = AREAS_LEGADO.find((a) => a.id === v)
+      lista.push(antiga ? { ...antiga } : { id: v, nome: v.slice(0, NOME_MAX), cor: corLivre(lista) })
+    }
+    await setDoc(areasDoc(user.uid), { lista })
   }
 
   async function exportar() {
@@ -50,6 +72,7 @@ export function Config({ user }: { user: User }) {
       saida[c] = Object.fromEntries(snap.docs.map((d) => [d.id, d.data()]))
     }
     saida.config = (await getDoc(ajustesDoc(user.uid))).data() ?? {}
+    saida.areas = (await getDoc(areasDoc(user.uid))).data() ?? null
     const url = URL.createObjectURL(new Blob([JSON.stringify(saida, null, 1)], { type: 'application/json' }))
     const a = Object.assign(document.createElement('a'), { href: url, download: `sette-${ymd(new Date())}.json` })
     a.click()
@@ -78,11 +101,13 @@ export function Config({ user }: { user: User }) {
           {salvo && <p className="aviso ok">{salvo}</p>}
         </section>
 
+        <AreasConfig uid={user.uid} />
+
         <details className="recolhe">
           <summary><h2>Backup</h2><span>Guardar ou restaurar seus dados</span></summary>
           <div className="dentro">
             <h3>Baixar backup</h3>
-            <p>Salva metas, metas do ano, gastos e ajustes num arquivo .json.</p>
+            <p>Salva metas, metas do ano, gastos, áreas e ajustes num arquivo .json.</p>
             <button className="btn" onClick={exportar}>Baixar backup</button>
             <h3>Restaurar backup</h3>
             <p>Escolha um arquivo de backup. Itens com o mesmo id são substituídos; nada é apagado.</p>

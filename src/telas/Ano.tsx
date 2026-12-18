@@ -1,13 +1,15 @@
 import { useState, type FormEvent } from 'react'
 import { doc, updateDoc } from 'firebase/firestore'
 import { db } from '../firebase'
-import { brl, corDa, useColecao, type Anual } from '../lib/dados'
+import { brl, useColecao, type Anual } from '../lib/dados'
+import { useAreas } from '../lib/areas'
 import { MESES, parse } from '../lib/datas'
 import { useToast } from '../components/Toast'
 
 function Cartao({ uid, a }: { uid: string; a: Anual }) {
   const [valor, setValor] = useState('')
   const toast = useToast()
+  const area = useAreas().da(a.area)
   const un = a.unidade
   const fm = (n: number) => (un ? `${Math.round(n)} ${un}` : brl(n))
   const alvo = +a.alvo || 0
@@ -42,7 +44,7 @@ function Cartao({ uid, a }: { uid: string; a: Anual }) {
 
   return (
     <article className="ano">
-      <div className="top"><b style={{ background: corDa(a.area) }} />{a.area}</div>
+      <div className="top"><b style={{ background: area.cor }} />{area.nome}</div>
       <h3>{a.titulo}</h3>
       <div className="v">{un ? Math.round(atual) : brl(atual)} <small>de {fm(alvo)}</small></div>
       <div className="t"><i style={{ width: p.toFixed(1) + '%' }} /></div>

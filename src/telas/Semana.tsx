@@ -1,7 +1,8 @@
 import { useMemo, useState, type FormEvent } from 'react'
 import { addDoc, deleteDoc, doc, setDoc, updateDoc, writeBatch } from 'firebase/firestore'
 import { db } from '../firebase'
-import { AREAS, caminho, chave, corDa, useColecao, type Area, type Meta, type Recorrente } from '../lib/dados'
+import { caminho, chave, useColecao, type Area, type Meta, type Recorrente } from '../lib/dados'
+import { useAreas } from '../lib/areas'
 import { curta, semanaAtual, somaDias, ymd } from '../lib/datas'
 import { useToast } from '../components/Toast'
 import { GastoSemana } from '../components/GastoSemana'
@@ -14,9 +15,12 @@ export function Semana({ uid }: { uid: string }) {
   const metas = useColecao<Meta>(uid, 'metas')
   const recs = useColecao<Recorrente>(uid, 'recorrentes')
   const toast = useToast()
+  const areas = useAreas()
 
   const [texto, setTexto] = useState('')
-  const [area, setArea] = useState<Area>('Finanças')
+  const [area, setArea] = useState<Area>('')
+  // Área escolhida no select; se sumiu ou foi arquivada, cai na primeira ativa
+  const areaSel = areas.ativas.some((a) => a.id === area) ? area : (areas.ativas[0]?.id ?? '')
   const [repete, setRepete] = useState(false)
   const [editando, setEditando] = useState<string | null>(null)
   const [rascunho, setRascunho] = useState('')
@@ -28,9 +32,18 @@ export function Semana({ uid }: { uid: string }) {
   const pct = ms.length ? Math.round((feitas / ms.length) * 100) : 0
   const recDe = (m: { area: string; texto: string }) => recs.itens.find((r) => chave(r.area, r.texto) === chave(m.area, m.texto))
 
+  // Área arquivada não puxa recorrente nem pendente pra semana nova
+  const ativa = (id: string) => !areas.da(id).arquivada
+  const recsAtivas = recs.itens.filter((r) => ativa(r.area))
   const iniciada = ms.some((m) => m.origem === 'recorrente' || m.origem === 'pendente')
-  const pendAnt = daSemana(somaDias(semana, -7)).filter((m) => !m.feito)
-  const podeComecar = metas.pronto && recs.pronto && !iniciada && pendAnt.length + recs.itens.length > 0
+  const pendAnt = daSemana(somaDias(semana, -7)).filter((m) => !m.feito && ativa(m.area))
+  const podeComecar = metas.pronto && recs.pronto && !iniciada && pendAnt.length + recsAtivas.length > 0
+
+  // Ordem dos grupos: a ordem das áreas, e no fim qualquer área que não esteja na lista
+  const ordemAreas = (ids: Iterable<string>) => {
+    const extra = [...new Set(ids)].filter((id) => !areas.lista.some((a) => a.id === id))
+    return [...areas.lista.map((a) => a.id), ...extra].map(areas.da)
+  }
 
   const metasRef = caminho(uid, 'metas')
   const metaDoc = (id: string) => doc(db, 'usuarios', uid, 'metas', id)
@@ -39,7 +52,8 @@ export function Semana({ uid }: { uid: string }) {
   async function adicionar(e: FormEvent) {
     e.preventDefault()
     const t = texto.trim()
-    if (!t) return
+    const area = areaSel
+    if (!t || !area) return
     setTexto('')
     setRepete(false)
     await addDoc(metasRef, { semana, area, texto: t, feito: false, obs: '', origem: '', criado: Date.now() })
@@ -85,7 +99,7 @@ export function Semana({ uid }: { uid: string }) {
       lote.set(doc(metasRef), { semana, area: m.area, texto: m.texto, feito: false, obs: '', origem: 'pendente', criado: t++ })
       n++
     }
-    for (const r of recs.itens) {
+    for (const r of recsAtivas) {
       const k = chave(r.area, r.texto)
       if (ja.has(k)) continue
       ja.add(k)
@@ -151,16 +165,23 @@ export function Semana({ uid }: { uid: string }) {
       <main className="largura conteudo">
         <GastoSemana uid={uid} semana={semana} />
 
+        {areas.pronto && !areas.ativas.length ? (
+          <div className="vazio">
+            <p>Você ainda não tem nenhuma área ativa. Crie uma pra começar a anotar metas.</p>
+            <a className="btn verde" href="#config">Criar área</a>
+          </div>
+        ) : (
         <form className="nova" onSubmit={adicionar}>
           <input value={texto} onChange={(e) => setTexto(e.target.value)} placeholder="Nova meta para esta semana" maxLength={140} />
           <div className="linha">
-            <select value={area} onChange={(e) => setArea(e.target.value as Area)} aria-label="Área">
-              {AREAS.map((a) => <option key={a.nome}>{a.nome}</option>)}
+            <select value={areaSel} onChange={(e) => setArea(e.target.value)} aria-label="Área">
+              {areas.ativas.map((a) => <option key={a.id} value={a.id}>{a.nome}</option>)}
             </select>
             <label><input type="checkbox" checked={repete} onChange={(e) => setRepete(e.target.checked)} /> Toda semana</label>
           </div>
           <button className="btn">Adicionar</button>
         </form>
+        )}
 
         {(metas.erro || recs.erro) && <p className="aviso">Erro ao carregar: {metas.erro || recs.erro}</p>}
 
@@ -168,17 +189,17 @@ export function Semana({ uid }: { uid: string }) {
           <div className="vazio">
             <p>
               {ms.length > 0 && 'Esta semana já tem metas avulsas. '}
-              Começar com {recs.itens.length} metas recorrentes e {pendAnt.length} pendentes da semana anterior.
+              Começar com {recsAtivas.length} metas recorrentes e {pendAnt.length} pendentes da semana anterior.
             </p>
             <button className="btn verde" disabled={comecando} onClick={comecarSemana}>Começar semana</button>
           </div>
         )}
 
-        {AREAS.map(({ nome, cor }) => {
-          const it = ms.filter((m) => m.area === nome)
+        {ordemAreas(ms.map((m) => m.area)).map(({ id, nome, cor }) => {
+          const it = ms.filter((m) => m.area === id)
           if (!it.length) return null
           return (
-            <section className="area" key={nome}>
+            <section className="area" key={id}>
               <h2><b style={{ background: cor }} />{nome}<small>{it.filter((m) => m.feito).length}/{it.length}</small></h2>
               <ul>
                 {it.map((m) => (
@@ -241,13 +262,13 @@ export function Semana({ uid }: { uid: string }) {
             </div>
           ))}
           <div className="por-area">
-            {AREAS.map(({ nome }) => {
+            {ordemAreas(metas.itens.map((m) => m.area)).map(({ id, nome, cor }) => {
               const ult = hist.slice(-4).map((h) => h.w)
-              const x = metas.itens.filter((m) => m.area === nome && ult.includes(m.semana))
+              const x = metas.itens.filter((m) => m.area === id && ult.includes(m.semana))
               if (!x.length) return null
               const f = x.filter((m) => m.feito).length
               return (
-                <div key={nome} style={{ boxShadow: `inset 4px 0 ${corDa(nome)}` }}>
+                <div key={id} style={{ boxShadow: `inset 4px 0 ${cor}` }}>
                   <b>{Math.round((f / x.length) * 100)}%</b>
                   <span>{nome} · últimas 4 semanas</span>
                 </div>

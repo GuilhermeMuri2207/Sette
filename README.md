@@ -38,6 +38,10 @@ Tudo fica em `usuarios/{uid}/...`, e as regras só deixam cada pessoa ler e escr
 - `metas`: semana (segunda-feira AAAA-MM-DD), area, texto, feito, obs, origem ("", "recorrente", "pendente"), criado
 - `recorrentes`: area, texto
 - `anuais`: titulo, area, alvo, atual, prazo, ordem, nota, unidade (sem unidade = reais)
+- `config/areas`: `{ lista: [{ id, nome, cor, arquivada }] }`, na ordem da tela. O campo `area` das
+  coleções acima guarda o **id** da área. As 5 áreas originais usam o nome antigo como id
+  ("Finanças", "Saroma"...), então renomear muda só o `nome` e backups antigos continuam valendo.
+  Na primeira abertura da v0.3, se o doc não existir e já houver dados, o app cria as áreas sozinho.
 
 ## Roteiro
 
