@@ -92,3 +92,8 @@ export const chave = (area: string, texto: string) => `${area}|${texto.trim().to
 
 export const brl = (n: number) => 'R$ ' + Math.round(n).toLocaleString('pt-BR')
 export const brl2 = (n: number) => n.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
+/** Com centavos só quando tem: R$ 6.000 e R$ 1.500,50. */
+export const brlc = (n: number) => {
+  const c = Math.round(n * 100) / 100
+  return Number.isInteger(c) ? brl(c) : 'R$ ' + c.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+}

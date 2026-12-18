@@ -9,8 +9,8 @@ export function Login() {
     <main className="login">
       <div className="marca">
         <img src="/icone.svg" alt="" width={72} height={72} />
-        <h1>{NOME_APP}</h1>
-        <p>Metas do ano, checklist da semana, treinos e alimentação num lugar só.</p>
+        <h1><span className="marca-texto">{NOME_APP}</span></h1>
+        <p>Suas metas da semana numa agenda de bolso: anote, risque o que fez e veja as semanas boas se acumulando.</p>
       </div>
       {configurado ? (
         <button

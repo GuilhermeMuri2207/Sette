@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { addDoc, deleteDoc, doc, setDoc, updateDoc, writeBatch } from 'firebase/firestore'
 import { db } from '../firebase'
-import { brl, caminho, useColecao, type Anual } from '../lib/dados'
+import { brl2, brlc, caminho, useColecao, type Anual } from '../lib/dados'
 import { useAreas } from '../lib/areas'
 import { MESES, parse } from '../lib/datas'
 import { useToast } from '../components/Toast'
@@ -134,7 +134,7 @@ function Cartao({ uid, a, podeSubir, podeDescer, onMover, onEditar, onArquivar }
   const toast = useToast()
   const area = useAreas().da(a.area)
   const un = a.unidade
-  const fm = (n: number) => (un ? `${Math.round(n)} ${un}` : brl(n))
+  const fm = (n: number) => (un ? `${Math.round(n)} ${un}` : brlc(n))
   const alvo = +a.alvo || 0
   const atual = +a.atual || 0
   const p = alvo ? Math.min(100, (atual / alvo) * 100) : 0
@@ -150,8 +150,8 @@ function Cartao({ uid, a, podeSubir, podeDescer, onMover, onEditar, onArquivar }
     const semanas = Math.ceil((fimPrazo.getTime() - hoje.getTime()) / (7 * 864e5))
     info =
       `Faltam ${fm(falta)} · até ${MESES[d.getMonth()]}/${String(d.getFullYear()).slice(2)}` +
-      (meses > 0 ? ` · ~${un ? Math.ceil(falta / meses) + ' ' + un : brl(falta / meses)}/mês` : '') +
-      (!un && semanas > 0 ? ` · ~${brl(falta / semanas)}/semana` : '')
+      (meses > 0 ? ` · ~${un ? Math.ceil(falta / meses) + ' ' + un : brl2(falta / meses)}/mês` : '') +
+      (!un && semanas > 0 ? ` · ~${brl2(falta / semanas)}/semana` : '')
   } else if (!ok) {
     info = `Faltam ${fm(falta)}`
   }
@@ -163,7 +163,7 @@ function Cartao({ uid, a, podeSubir, podeDescer, onMover, onEditar, onArquivar }
     setValor('')
     const ref = doc(db, 'usuarios', uid, 'anuais', a.id)
     await updateDoc(ref, { atual: Math.round((atual + v) * 100) / 100 })
-    toast((un ? `${v} ${un} somadas em ` : `${brl(v)} guardado em `) + a.titulo, () => updateDoc(ref, { atual }))
+    toast((un ? `${v} ${un} somadas em ` : `${brlc(v)} guardado em `) + a.titulo, () => updateDoc(ref, { atual }))
   }
 
   return (
@@ -177,7 +177,7 @@ function Cartao({ uid, a, podeSubir, podeDescer, onMover, onEditar, onArquivar }
         </span>
       </div>
       <h3>{a.titulo}</h3>
-      <div className="v">{un ? Math.round(atual) : brl(atual)} <small>de {fm(alvo)}</small></div>
+      <div className="v">{un ? Math.round(atual) : brlc(atual)} <small>de {fm(alvo)}</small></div>
       <div className="t"><i style={{ width: p.toFixed(1) + '%' }} /></div>
       {ok ? <p className="selo">✓ Meta batida!</p> : <p>{info}</p>}
       {a.nota && <p>{a.nota}</p>}
@@ -290,7 +290,7 @@ export function Ano({ uid }: { uid: string }) {
                 <li key={a.id}>
                   <div className="tx">
                     <div>{a.titulo}</div>
-                    <small>{a.unidade ? `${Math.round(+a.atual || 0)} ${a.unidade}` : brl(+a.atual || 0)}</small>
+                    <small>{a.unidade ? `${Math.round(+a.atual || 0)} ${a.unidade}` : brlc(+a.atual || 0)}</small>
                   </div>
                   <button className="btn claro" onClick={() => arquivar(a, false)}>Reativar</button>
                   <button className="btn claro perigo" onClick={() => apagar(a)}>Apagar</button>

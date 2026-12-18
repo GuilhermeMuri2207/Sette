@@ -1,0 +1,53 @@
+# Desenvolvimento
+
+## Primeira vez
+
+1. **Criar o projeto no Firebase** (console.firebase.google.com) → Adicionar projeto.
+2. **Authentication** → Começar → ativar o provedor **Google**.
+3. **Firestore Database** → Criar banco → região `southamerica-east1` (São Paulo) → modo produção.
+4. **Configurações do projeto → Seus apps → Web (</>)** → registrar o app e copiar a config.
+5. Copiar `.env.example` para `.env.local` e colar os valores.
+6. No terminal, dentro da pasta:
+   ```
+   npm install
+   npm i -g firebase-tools
+   firebase login
+   firebase use --add
+   firebase deploy --only firestore:rules
+   npm run dev
+   ```
+
+## Publicar
+
+```
+npm run build
+firebase deploy --only hosting
+```
+
+No Windows PowerShell 5.1, rode um comando por linha (ele não aceita `&&`).
+Depois do primeiro deploy, confira se o domínio do Hosting está em
+**Authentication → Configurações → Domínios autorizados**.
+
+## Dados (Firestore)
+
+Tudo fica em `usuarios/{uid}/...`, e as regras só deixam cada pessoa ler e escrever a própria pasta.
+
+- `metas`: semana (segunda-feira AAAA-MM-DD), area, texto, feito, obs, origem (`""`, `"recorrente"`, `"pendente"`), criado
+- `recorrentes`: area, texto
+- `anuais`: titulo, area, alvo, atual, prazo, ordem, nota, unidade (vazia = reais), arquivada
+- `gastos`: semana, valor, desc, criado
+- `config/geral`: limiteSemana, gastoAtivo (sem o campo = ligado)
+- `config/areas`: `{ lista: [{ id, nome, cor, arquivada }] }`, na ordem da tela
+
+O campo `area` das coleções guarda o **id** da área. As 5 áreas da primeira versão usam o nome
+antigo como id ("Finanças", "Trabalho"...), então renomear muda só o `nome` e backups antigos
+continuam valendo. Se o doc de áreas não existir:
+
+- e já houver dados, o app cria as áreas a partir deles (migração da v0.3);
+- e não houver nada, a pessoa é nova e cai no onboarding.
+
+## Ícones
+
+Gerados a partir da Bricolage Grotesque convertida em vetor. `public/icone.svg` é a fonte;
+`icone-180.png` (iOS) vai sem cantos arredondados e `icone-maskable-512.png` tem margem para a
+máscara do Android.

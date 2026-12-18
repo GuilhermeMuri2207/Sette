@@ -37,6 +37,8 @@ input, select { accent-color: var(--cobalto); }
 /* Login */
 .login { min-height: 100vh; display: grid; place-content: center; gap: 28px; padding: 24px; text-align: center; }
 .login .marca h1 { font-size: 64px; margin: 14px 0 8px; letter-spacing: -0.03em; }
+.login .marca img { border-radius: 16px; }
+.marca-texto { background: linear-gradient(transparent 52%, #2546d8e6 52%, #2546d8e6 88%, transparent 88%); padding: 0 6px; }
 .login .marca p { color: var(--grafite); max-width: 320px; margin: 0 auto; }
 
 /* Topo: título, contador e a régua dos sete dias */
