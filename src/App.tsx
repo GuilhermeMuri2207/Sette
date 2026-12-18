@@ -3,10 +3,11 @@ import { onAuthStateChanged, type User } from 'firebase/auth'
 import { auth } from './firebase'
 import { Login } from './components/Login'
 import { ToastProvider } from './components/Toast'
-import { AreasProvider } from './lib/areas'
+import { AreasProvider, useAreas } from './lib/areas'
 import { Semana } from './telas/Semana'
 import { Ano } from './telas/Ano'
 import { Config } from './telas/Config'
+import { Onboarding } from './telas/Onboarding'
 
 const TELAS = [
   { id: 'semana', nome: 'Semana' },
@@ -22,14 +23,8 @@ const telaDoHash = (): TelaId => {
 
 export default function App() {
   const [user, setUser] = useState<User | null | undefined>(undefined)
-  const [tela, setTela] = useState<TelaId>(telaDoHash)
 
   useEffect(() => onAuthStateChanged(auth, setUser), [])
-  useEffect(() => {
-    const f = () => setTela(telaDoHash())
-    addEventListener('hashchange', f)
-    return () => removeEventListener('hashchange', f)
-  }, [])
 
   if (user === undefined) return <p className="carregando">Carregando…</p>
   if (!user) return <Login />
@@ -37,19 +32,60 @@ export default function App() {
   return (
     <ToastProvider>
       <AreasProvider uid={user.uid}>
-      <div className="app">
-        {tela === 'semana' && <Semana uid={user.uid} />}
-        {tela === 'ano' && <Ano uid={user.uid} />}
-        {tela === 'config' && <Config user={user} />}
-        <nav className="abas" aria-label="Telas">
-          {TELAS.map((t) => (
-            <a key={t.id} href={'#' + t.id} aria-current={tela === t.id ? 'page' : undefined}>
-              {t.nome}
-            </a>
-          ))}
-        </nav>
-      </div>
+        <Telas user={user} />
       </AreasProvider>
     </ToastProvider>
+  )
+}
+
+function Telas({ user }: { user: User }) {
+  const areas = useAreas()
+  const [tela, setTela] = useState<TelaId>(telaDoHash)
+  // Fica true do momento em que o usuário é detectado como novo até ele terminar o onboarding
+  // (as áreas são salvas no meio do fluxo, então não dá pra depender só de areas.novo)
+  const [onboarding, setOnboarding] = useState(false)
+  // Evita piscar a Semana vazia antes do onboarding; sem resposta do servidor, segue a vida
+  const [esperou, setEsperou] = useState(false)
+
+  useEffect(() => {
+    const f = () => setTela(telaDoHash())
+    addEventListener('hashchange', f)
+    return () => removeEventListener('hashchange', f)
+  }, [])
+  useEffect(() => {
+    const t = setTimeout(() => setEsperou(true), 2500)
+    return () => clearTimeout(t)
+  }, [])
+  useEffect(() => {
+    if (areas.novo) setOnboarding(true)
+  }, [areas.novo])
+
+  if (onboarding) {
+    return (
+      <Onboarding
+        uid={user.uid}
+        nome={user.displayName ?? ''}
+        onFim={() => {
+          setOnboarding(false)
+          location.hash = 'semana'
+        }}
+      />
+    )
+  }
+  if (!areas.pronto && !esperou) return <p className="carregando">Carregando…</p>
+
+  return (
+    <div className="app">
+      {tela === 'semana' && <Semana uid={user.uid} />}
+      {tela === 'ano' && <Ano uid={user.uid} />}
+      {tela === 'config' && <Config user={user} />}
+      <nav className="abas" aria-label="Telas">
+        {TELAS.map((t) => (
+          <a key={t.id} href={'#' + t.id} aria-current={tela === t.id ? 'page' : undefined}>
+            {t.nome}
+          </a>
+        ))}
+      </nav>
+    </div>
   )
 }

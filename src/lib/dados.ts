@@ -34,6 +34,7 @@ export interface Anual {
   ordem: number
   nota?: string
   unidade?: string // sem unidade = reais
+  arquivada?: boolean // só metas batidas são arquivadas
 }
 
 export interface Gasto {
@@ -46,6 +47,8 @@ export interface Gasto {
 
 export interface Ajustes {
   limiteSemana: number
+  /** false = card de gasto livre escondido. Sem o campo (usuários antigos) = ligado. */
+  gastoAtivo?: boolean
 }
 export const AJUSTES_PADRAO: Ajustes = { limiteSemana: 210 }
 

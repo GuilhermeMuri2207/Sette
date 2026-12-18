@@ -1,7 +1,7 @@
 import { useMemo, useState, type FormEvent } from 'react'
 import { addDoc, deleteDoc, doc, setDoc, updateDoc, writeBatch } from 'firebase/firestore'
 import { db } from '../firebase'
-import { caminho, chave, useColecao, type Area, type Meta, type Recorrente } from '../lib/dados'
+import { caminho, chave, useAjustes, useColecao, type Area, type Meta, type Recorrente } from '../lib/dados'
 import { useAreas } from '../lib/areas'
 import { curta, semanaAtual, somaDias, ymd } from '../lib/datas'
 import { useToast } from '../components/Toast'
@@ -16,6 +16,7 @@ export function Semana({ uid }: { uid: string }) {
   const recs = useColecao<Recorrente>(uid, 'recorrentes')
   const toast = useToast()
   const areas = useAreas()
+  const { gastoAtivo } = useAjustes(uid)
 
   const [texto, setTexto] = useState('')
   const [area, setArea] = useState<Area>('')
@@ -163,7 +164,7 @@ export function Semana({ uid }: { uid: string }) {
       </header>
 
       <main className="largura conteudo">
-        <GastoSemana uid={uid} semana={semana} />
+        {gastoAtivo !== false && <GastoSemana uid={uid} semana={semana} />}
 
         {areas.pronto && !areas.ativas.length ? (
           <div className="vazio">

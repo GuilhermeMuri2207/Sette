@@ -15,6 +15,8 @@ export function Config({ user }: { user: User }) {
   const ajustes = useAjustes(user.uid)
   const [limite, setLimite] = useState<string | null>(null)
   const [salvo, setSalvo] = useState('')
+  const [gastoLocal, setGastoLocal] = useState<boolean | null>(null)
+  const gastoOn = gastoLocal ?? ajustes.gastoAtivo !== false
 
   async function salvarLimite() {
     const v = parseFloat((limite ?? '').replace(',', '.'))
@@ -90,6 +92,15 @@ export function Config({ user }: { user: User }) {
         <section>
           <h2>Gasto livre da semana</h2>
           <p>Quanto você pode gastar por semana fora das contas fixas.</p>
+          <label className="interruptor">
+            <input type="checkbox" checked={gastoOn}
+              onChange={(e) => {
+                setGastoLocal(e.target.checked)
+                setDoc(ajustesDoc(user.uid), { gastoAtivo: e.target.checked }, { merge: true })
+              }} />
+            Mostrar o controle na semana
+          </label>
+          {gastoOn && <>
           <form className="linha-form" onSubmit={(e) => { e.preventDefault(); salvarLimite() }}>
             <span className="prefixo">R$</span>
             <input type="number" inputMode="decimal" step="1" min="0"
@@ -99,6 +110,7 @@ export function Config({ user }: { user: User }) {
             <button className="btn">Salvar</button>
           </form>
           {salvo && <p className="aviso ok">{salvo}</p>}
+          </>}
         </section>
 
         <AreasConfig uid={user.uid} />
