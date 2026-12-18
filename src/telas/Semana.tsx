@@ -2,9 +2,11 @@ import { useMemo, useState, type FormEvent } from 'react'
 import { addDoc, deleteDoc, doc, setDoc, updateDoc, writeBatch } from 'firebase/firestore'
 import { db } from '../firebase'
 import { AREAS, caminho, chave, corDa, useColecao, type Area, type Meta, type Recorrente } from '../lib/dados'
-import { curta, semanaAtual, somaDias } from '../lib/datas'
+import { curta, semanaAtual, somaDias, ymd } from '../lib/datas'
 import { useToast } from '../components/Toast'
 import { GastoSemana } from '../components/GastoSemana'
+
+const DIAS = ['seg', 'ter', 'qua', 'qui', 'sex', 'sáb', 'dom']
 
 export function Semana({ uid }: { uid: string }) {
   const HOJE = semanaAtual()
@@ -119,8 +121,7 @@ export function Semana({ uid }: { uid: string }) {
           <div className="nav-semana">
             <button aria-label="Semana anterior" onClick={() => setSemana(somaDias(semana, -7))}>‹</button>
             <h1>
-              {semana === HOJE && 'Esta semana · '}
-              {curta(semana)} a {curta(somaDias(semana, 6))}
+              {semana === HOJE ? 'Esta semana' : `${curta(semana)} a ${curta(somaDias(semana, 6))}`}
             </h1>
             {semana !== HOJE && (
               <button className="hoje" onClick={() => setSemana(HOJE)}>Hoje</button>
@@ -128,10 +129,22 @@ export function Semana({ uid }: { uid: string }) {
             <button aria-label="Próxima semana" onClick={() => setSemana(somaDias(semana, 7))}>›</button>
           </div>
           <div className="placar">
-            <span className="grande">{feitas} de {ms.length}</span>
-            <span>{ms.length ? `${pct}% concluído` : 'nenhuma meta ainda'}</span>
+            <span className="grande">{feitas}<span className="de">/{ms.length}</span></span>
+            <span>{ms.length ? `${pct}% das metas feitas` : 'Nenhuma meta ainda'}</span>
           </div>
-          <div className="barra"><i style={{ width: pct + '%' }} /></div>
+          <ol className="regua" aria-label="Dias da semana">
+            {DIAS.map((d, i) => {
+              const dia = somaDias(semana, i)
+              const hoje = ymd(new Date())
+              const estado = dia < hoje ? 'foi' : dia === hoje ? 'hoje' : 'vem'
+              return (
+                <li key={d} className={estado} aria-current={estado === 'hoje' ? 'date' : undefined}>
+                  <span>{d}</span>
+                  <b>{Number(dia.slice(8))}</b>
+                </li>
+              )
+            })}
+          </ol>
         </div>
       </header>
 
