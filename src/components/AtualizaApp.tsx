@@ -7,8 +7,19 @@ export function AtualizaApp() {
     updateServiceWorker,
   } = useRegisterSW({
     onRegisteredSW(_url, reg) {
-      // Com o app aberto muito tempo (PWA na tela inicial), procura versão nova de hora em hora
-      if (reg) setInterval(() => reg.update(), 60 * 60 * 1000)
+      if (!reg) return
+      // No celular, abrir o app pela tela inicial muitas vezes só traz de volta a página que estava
+      // em segundo plano, sem recarregar. Então procura versão nova sempre que o app volta pra frente
+      // (no máximo 1x por minuto) e, com ele aberto direto, de hora em hora.
+      let ultima = Date.now()
+      const procurar = () => {
+        if (Date.now() - ultima < 60_000) return
+        ultima = Date.now()
+        reg.update().catch(() => {}) // sem internet: tenta na próxima
+      }
+      document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && procurar())
+      addEventListener('focus', procurar)
+      setInterval(procurar, 60 * 60 * 1000)
     },
   })
 
