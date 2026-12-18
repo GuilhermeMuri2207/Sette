@@ -4,6 +4,7 @@ import { db } from '../firebase'
 import { AREAS, caminho, chave, corDa, useColecao, type Area, type Meta, type Recorrente } from '../lib/dados'
 import { curta, semanaAtual, somaDias } from '../lib/datas'
 import { useToast } from '../components/Toast'
+import { GastoSemana } from '../components/GastoSemana'
 
 export function Semana({ uid }: { uid: string }) {
   const HOJE = semanaAtual()
@@ -103,6 +104,14 @@ export function Semana({ uid }: { uid: string }) {
     })
     .filter((r) => r.n || r.w === HOJE)
 
+  // Sequência: semanas seguidas (antes desta) com 70% ou mais das metas feitas
+  let seq = 0
+  for (let w = somaDias(HOJE, -7); ; w = somaDias(w, -7)) {
+    const x = daSemana(w)
+    if (!x.length || x.filter((m) => m.feito).length / x.length < 0.7) break
+    seq++
+  }
+
   return (
     <>
       <header className="topo">
@@ -127,6 +136,8 @@ export function Semana({ uid }: { uid: string }) {
       </header>
 
       <main className="largura conteudo">
+        <GastoSemana uid={uid} semana={semana} />
+
         <form className="nova" onSubmit={adicionar}>
           <input value={texto} onChange={(e) => setTexto(e.target.value)} placeholder="Nova meta para esta semana" maxLength={140} />
           <div className="linha">
@@ -204,6 +215,11 @@ export function Semana({ uid }: { uid: string }) {
 
         <section className="hist">
           <h2>Últimas semanas</h2>
+          <p className="seq">
+            {seq > 0
+              ? `🔥 ${seq} ${seq === 1 ? 'semana boa' : 'semanas boas'} seguidas (70% ou mais)`
+              : 'Feche uma semana com 70% ou mais pra começar uma sequência.'}
+          </p>
           {hist.map((r) => (
             <div key={r.w} className={'hrow' + (r.w === semana ? ' cur' : '')}>
               <span>{curta(r.w)}</span>

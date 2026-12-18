@@ -20,11 +20,14 @@ function Cartao({ uid, a }: { uid: string; a: Anual }) {
     const d = parse(a.prazo)
     const hoje = new Date()
     const meses = (d.getFullYear() - hoje.getFullYear()) * 12 + d.getMonth() - hoje.getMonth() + 1
+    const fimPrazo = new Date(d.getFullYear(), d.getMonth() + 1, 0)
+    const semanas = Math.ceil((fimPrazo.getTime() - hoje.getTime()) / (7 * 864e5))
     info =
       falta <= 0
         ? 'Meta batida!'
         : `Faltam ${fm(falta)} · até ${MESES[d.getMonth()]}/${String(d.getFullYear()).slice(2)}` +
-          (meses > 0 ? ` · ~${un ? Math.ceil(falta / meses) + ' ' + un : brl(falta / meses)}/mês` : '')
+          (meses > 0 ? ` · ~${un ? Math.ceil(falta / meses) + ' ' + un : brl(falta / meses)}/mês` : '') +
+          (!un && semanas > 0 ? ` · ~${brl(falta / semanas)}/semana` : '')
   }
 
   async function somar(e: FormEvent) {
