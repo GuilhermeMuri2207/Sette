@@ -8,6 +8,15 @@ import { useToast } from '../components/Toast'
 
 type DadosAnual = Omit<Anual, 'id' | 'ordem' | 'arquivada'>
 
+/** "1 livro", "3 livros", "1 sessão": tira o plural da unidade quando é 1. */
+const REGRAS_SINGULAR: [RegExp, string][] = [[/ões$/, 'ão'], [/ns$/, 'm'], [/zes$/, 'z'], [/ais$/, 'al'], [/res$/, 'r'], [/([^sáéíóúâêô])s$/, '$1']]
+const singular = (un: string) => {
+  if (un.length < 3) return un // km, kg, h
+  const r = REGRAS_SINGULAR.find(([re]) => re.test(un))
+  return r ? un.replace(r[0], r[1]) : un
+}
+const qtd = (n: number, un: string) => `${n} ${n === 1 ? singular(un) : un}`
+
 const batida = (a: Anual) => (+a.alvo || 0) > 0 && (+a.atual || 0) >= (+a.alvo || 0)
 /** Aceita "1500", "1500.5", "1.500,50" e "1500,5". */
 const numero = (s: string) => {
@@ -134,11 +143,12 @@ function Cartao({ uid, a, podeSubir, podeDescer, onMover, onEditar, onArquivar }
   const toast = useToast()
   const area = useAreas().da(a.area)
   const un = a.unidade
-  const fm = (n: number) => (un ? `${Math.round(n)} ${un}` : brlc(n))
+  const fm = (n: number) => (un ? qtd(Math.round(n), un) : brlc(n))
   const alvo = +a.alvo || 0
   const atual = +a.atual || 0
   const p = alvo ? Math.min(100, (atual / alvo) * 100) : 0
   const falta = Math.max(0, alvo - atual)
+  const faltam = un && Math.round(falta) === 1 ? 'Falta' : 'Faltam'
   const ok = batida(a)
 
   let info = ''
@@ -149,11 +159,11 @@ function Cartao({ uid, a, podeSubir, podeDescer, onMover, onEditar, onArquivar }
     const fimPrazo = new Date(d.getFullYear(), d.getMonth() + 1, 0)
     const semanas = Math.ceil((fimPrazo.getTime() - hoje.getTime()) / (7 * 864e5))
     info =
-      `Faltam ${fm(falta)} · até ${MESES[d.getMonth()]}/${String(d.getFullYear()).slice(2)}` +
-      (meses > 0 ? ` · ~${un ? Math.ceil(falta / meses) + ' ' + un : brl2(falta / meses)}/mês` : '') +
+      `${faltam} ${fm(falta)} · até ${MESES[d.getMonth()]}/${String(d.getFullYear()).slice(2)}` +
+      (meses > 0 ? ` · ~${un ? qtd(Math.ceil(falta / meses), un) : brl2(falta / meses)}/mês` : '') +
       (!un && semanas > 0 ? ` · ~${brl2(falta / semanas)}/semana` : '')
   } else if (!ok) {
-    info = `Faltam ${fm(falta)}`
+    info = `${faltam} ${fm(falta)}`
   }
 
   async function somar(e: FormEvent) {
@@ -163,7 +173,7 @@ function Cartao({ uid, a, podeSubir, podeDescer, onMover, onEditar, onArquivar }
     setValor('')
     const ref = doc(db, 'usuarios', uid, 'anuais', a.id)
     await updateDoc(ref, { atual: Math.round((atual + v) * 100) / 100 })
-    toast((un ? `${v} ${un} somadas em ` : `${brlc(v)} guardado em `) + a.titulo, () => updateDoc(ref, { atual }))
+    toast((un ? `+${qtd(v, un)} em ` : `${brlc(v)} guardado em `) + a.titulo, () => updateDoc(ref, { atual }))
   }
 
   return (
@@ -290,7 +300,7 @@ export function Ano({ uid }: { uid: string }) {
                 <li key={a.id}>
                   <div className="tx">
                     <div>{a.titulo}</div>
-                    <small>{a.unidade ? `${Math.round(+a.atual || 0)} ${a.unidade}` : brlc(+a.atual || 0)}</small>
+                    <small>{a.unidade ? qtd(Math.round(+a.atual || 0), a.unidade) : brlc(+a.atual || 0)}</small>
                   </div>
                   <button className="btn claro" onClick={() => arquivar(a, false)}>Reativar</button>
                   <button className="btn claro perigo" onClick={() => apagar(a)}>Apagar</button>

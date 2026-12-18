@@ -26,7 +26,7 @@
 - **Metas do ano.** Juntar uma grana, ler 12 livros, correr uma meia maratona: alvo, prazo e quanto falta por mês e por semana.
 - **Gasto livre.** Um limite semanal opcional, com quanto já foi e quanto ainda dá por dia até domingo.
 - **Do seu jeito.** Áreas com nome, cor e ordem que você escolhe, e um onboarding curto no primeiro acesso.
-- **Feito pro celular.** Dá pra adicionar à tela inicial como app. Se a internet cair no meio do uso, continua funcionando e sincroniza quando voltar. Tem modo escuro.
+- **Feito pro celular.** Instala na tela inicial como app, abre até sem internet e sincroniza quando a conexão volta. Avisa quando tem versão nova. Tem modo escuro.
 
 <p align="center">
   <img src="docs/mais-telas.png" alt="Onboarding escolhendo áreas, lista de metas por área e a configuração das áreas" width="860">
@@ -34,7 +34,7 @@
 
 ## Feito com
 
-React, TypeScript e Vite no front; Firebase Auth (Google), Firestore com cache local e Hosting no back.
+React, TypeScript e Vite no front; Firebase Auth (Google), Firestore com cache offline e Hosting no back; service worker com Workbox (vite-plugin-pwa).
 Tipografia em Bricolage Grotesque e Instrument Sans.
 
 <details>

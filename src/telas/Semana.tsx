@@ -109,7 +109,7 @@ export function Semana({ uid }: { uid: string }) {
     }
     await lote.commit()
     setComecando(false)
-    toast(`Semana começada com ${n} metas`)
+    toast(`Semana começada com ${n} ${n === 1 ? 'meta' : 'metas'}`)
   }
 
   // Histórico das últimas 8 semanas
@@ -190,7 +190,7 @@ export function Semana({ uid }: { uid: string }) {
           <div className="vazio">
             <p>
               {ms.length > 0 && 'Esta semana já tem metas avulsas. '}
-              Começar com {recsAtivas.length} metas recorrentes e {pendAnt.length} pendentes da semana anterior.
+              Começar com {recsAtivas.length} {recsAtivas.length === 1 ? 'meta recorrente' : 'metas recorrentes'} e {pendAnt.length} {pendAnt.length === 1 ? 'pendente' : 'pendentes'} da semana anterior.
             </p>
             <button className="btn verde" disabled={comecando} onClick={comecarSemana}>Começar semana</button>
           </div>
