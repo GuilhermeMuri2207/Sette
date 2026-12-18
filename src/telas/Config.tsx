@@ -5,10 +5,11 @@ import { auth, db } from '../firebase'
 import { ajustesDoc, caminho, useAjustes } from '../lib/dados'
 import { AREAS_LEGADO, NOME_MAX, areasDoc, corLivre, type AreaCfg } from '../lib/areas'
 import { AreasConfig } from '../components/AreasConfig'
+import { saudeDoc } from '../lib/saude'
 import { ymd } from '../lib/datas'
 import { NOME_APP, VERSAO } from '../lib/app'
 
-const COLECOES = ['metas', 'recorrentes', 'anuais', 'gastos'] as const
+const COLECOES = ['metas', 'recorrentes', 'anuais', 'gastos', 'treinos', 'fichas', 'dieta', 'pesos'] as const
 
 export function Config({ user }: { user: User }) {
   const [status, setStatus] = useState('')
@@ -44,6 +45,7 @@ export function Config({ user }: { user: User }) {
       }
       if (dados.config) await setDoc(ajustesDoc(user.uid), dados.config, { merge: true })
       await importarAreas(dados.areas?.lista, valoresArea)
+      if (dados.saude) await setDoc(saudeDoc(user.uid), dados.saude)
       setStatus(`Backup restaurado: ${n} itens.`)
     } catch (e) {
       setStatus('Não deu pra importar: ' + (e as Error).message)
@@ -75,6 +77,7 @@ export function Config({ user }: { user: User }) {
     }
     saida.config = (await getDoc(ajustesDoc(user.uid))).data() ?? {}
     saida.areas = (await getDoc(areasDoc(user.uid))).data() ?? null
+    saida.saude = (await getDoc(saudeDoc(user.uid))).data() ?? null
     const url = URL.createObjectURL(new Blob([JSON.stringify(saida, null, 1)], { type: 'application/json' }))
     const a = Object.assign(document.createElement('a'), { href: url, download: `sette-${ymd(new Date())}.json` })
     a.click()
@@ -119,7 +122,7 @@ export function Config({ user }: { user: User }) {
           <summary><h2>Backup</h2><span>Guardar ou restaurar seus dados</span></summary>
           <div className="dentro">
             <h3>Baixar backup</h3>
-            <p>Salva metas, metas do ano, gastos, áreas e ajustes num arquivo .json.</p>
+            <p>Salva metas, metas do ano, gastos, áreas, saúde e ajustes num arquivo .json.</p>
             <button className="btn" onClick={exportar}>Baixar backup</button>
             <h3>Restaurar backup</h3>
             <p>Escolha um arquivo de backup. Itens com o mesmo id são substituídos; nada é apagado.</p>

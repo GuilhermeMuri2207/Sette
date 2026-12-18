@@ -35,6 +35,8 @@ export interface Anual {
   nota?: string
   unidade?: string // sem unidade = reais
   arquivada?: boolean // só metas batidas são arquivadas
+  /** Meta que conta treinos sozinha: o `atual` é calculado a partir dos treinos desses tipos. */
+  auto?: { tipos: string[] } | null
 }
 
 export interface Gasto {
@@ -54,7 +56,7 @@ export interface Ajustes {
 }
 export const AJUSTES_PADRAO: Ajustes = { limiteSemana: 210 }
 
-export type Colecao = 'metas' | 'recorrentes' | 'anuais' | 'gastos'
+export type Colecao = 'metas' | 'recorrentes' | 'anuais' | 'gastos' | 'treinos' | 'fichas' | 'dieta' | 'pesos'
 
 export const caminho = (uid: string, colecao: Colecao) => collection(db, 'usuarios', uid, colecao)
 export const ajustesDoc = (uid: string) => doc(db, 'usuarios', uid, 'config', 'geral')
@@ -94,6 +96,12 @@ export function useColecao<T extends { id: string }>(uid: string, nome: Colecao)
 }
 
 export const chave = (area: string, texto: string) => `${area}|${texto.trim().toLowerCase()}`
+
+/** Aceita "72", "72.5", "72,5" e "1.500,50". */
+export const lerNumero = (s: string) => {
+  const t = s.trim().replace(/\s|R\$|kg/gi, '')
+  return parseFloat(t.includes(',') ? t.replace(/\./g, '').replace(',', '.') : t)
+}
 
 export const brl = (n: number) => 'R$ ' + Math.round(n).toLocaleString('pt-BR')
 export const brl2 = (n: number) => n.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })

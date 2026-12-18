@@ -7,6 +7,7 @@ import { curta, semanaAtual, somaDias, ymd } from '../lib/datas'
 import { useToast } from '../components/Toast'
 import { GastoSemana } from '../components/GastoSemana'
 import { ResumoSemana } from '../components/ResumoSemana'
+import { ResumoSaude } from '../components/ResumoSaude'
 
 const DIAS = ['seg', 'ter', 'qua', 'qui', 'sex', 'sáb', 'dom']
 
@@ -166,6 +167,7 @@ export function Semana({ uid }: { uid: string }) {
 
       <main className="largura conteudo">
         {semana === HOJE && metas.pronto && <ResumoSemana uid={uid} metas={metas.itens} />}
+        <ResumoSaude uid={uid} semana={semana} />
         {gastoAtivo !== false && <GastoSemana uid={uid} semana={semana} />}
 
         {areas.pronto && !areas.ativas.length ? (

@@ -5,6 +5,7 @@ import { brl2, brlc, caminho, useColecao, type Anual } from '../lib/dados'
 import { useAreas } from '../lib/areas'
 import { MESES, parse } from '../lib/datas'
 import { useToast } from '../components/Toast'
+import { contarTreinos, useSaude, type TipoTreino, type Treino } from '../lib/saude'
 
 type DadosAnual = Omit<Anual, 'id' | 'ordem' | 'arquivada'>
 
@@ -30,8 +31,9 @@ const Ic = ({ d }: { d: string }) => (
 )
 
 /** Formulário de criar/editar, no lugar do cartão. */
-function FormAnual({ inicial, onSalvar, onCancelar, onApagar }: {
+function FormAnual({ inicial, tiposTreino, onSalvar, onCancelar, onApagar }: {
   inicial?: Anual
+  tiposTreino: TipoTreino[]
   onSalvar: (d: DadosAnual) => Promise<void>
   onCancelar: () => void
   onApagar?: () => void
@@ -45,6 +47,8 @@ function FormAnual({ inicial, onSalvar, onCancelar, onApagar }: {
   const [atual, setAtual] = useState(textoNum(inicial?.atual))
   const [prazo, setPrazo] = useState(inicial?.prazo?.slice(0, 7) ?? '')
   const [nota, setNota] = useState(inicial?.nota ?? '')
+  const [autoTipos, setAutoTipos] = useState<string[] | null>(inicial?.auto?.tipos?.length ? inicial.auto.tipos : null)
+  const auto = tipo === 'un' && autoTipos !== null
   const [erro, setErro] = useState('')
   const [salvando, setSalvando] = useState(false)
 
@@ -54,11 +58,12 @@ function FormAnual({ inicial, onSalvar, onCancelar, onApagar }: {
   async function salvar(e: FormEvent) {
     e.preventDefault()
     const vAlvo = numero(alvo)
-    const vAtual = atual.trim() ? numero(atual) : 0
+    const vAtual = !auto && atual.trim() ? numero(atual) : 0
     const un = unidade.trim()
     const p = !titulo.trim() ? 'Dá um nome pra meta.'
       : !area ? 'Escolha uma área.'
       : tipo === 'un' && !un ? 'Diga a unidade (livros, km, treinos…).'
+      : auto && !autoTipos!.length ? 'Escolha que treinos contam.'
       : !(vAlvo > 0) ? 'O alvo precisa ser maior que zero.'
       : !(vAtual >= 0) ? 'O "já tenho" não pode ser negativo.'
       : ''
@@ -74,6 +79,7 @@ function FormAnual({ inicial, onSalvar, onCancelar, onApagar }: {
         prazo: prazo ? prazo + '-01' : '',
         nota: nota.trim(),
         unidade: tipo === 'un' ? un : '',
+        auto: auto ? { tipos: autoTipos! } : null,
       })
     } catch (e) {
       setErro('Não deu pra salvar: ' + (e as Error).message)
@@ -101,6 +107,22 @@ function FormAnual({ inicial, onSalvar, onCancelar, onApagar }: {
       {tipo === 'un' && <>
         <label htmlFor={`u-${id}`}>Unidade</label>
         <input id={`u-${id}`} value={unidade} maxLength={20} placeholder="livros, km, treinos…" onChange={(e) => setUnidade(e.target.value)} />
+        {tiposTreino.length > 0 && <>
+          <label className="auto-check">
+            <input type="checkbox" checked={autoTipos !== null}
+              onChange={(e) => { setAutoTipos(e.target.checked ? tiposTreino.map((t) => t.id) : null); if (e.target.checked && !unidade.trim()) setUnidade('treinos') }} />
+            Contar treinos sozinho (aba Saúde)
+          </label>
+          {autoTipos !== null && (
+            <div className="chips" role="group" aria-label="Treinos que contam">
+              {tiposTreino.map((t) => {
+                const on = autoTipos.includes(t.id)
+                return <button type="button" key={t.id} className="chip" aria-pressed={on}
+                  onClick={() => setAutoTipos(on ? autoTipos.filter((x) => x !== t.id) : [...autoTipos, t.id])}>{on && '✓ '}{t.nome}</button>
+              })}
+            </div>
+          )}
+        </>}
       </>}
 
       <div className="dupla">
@@ -108,10 +130,10 @@ function FormAnual({ inicial, onSalvar, onCancelar, onApagar }: {
           <label htmlFor={`al-${id}`}>Alvo</label>
           <input id={`al-${id}`} inputMode="decimal" value={alvo} placeholder={tipo === 'rs' ? 'R$' : unidade || 'quantos'} onChange={(e) => setAlvo(e.target.value)} />
         </div>
-        <div>
+        {!auto && <div>
           <label htmlFor={`at-${id}`}>Já tenho</label>
           <input id={`at-${id}`} inputMode="decimal" value={atual} placeholder="0" onChange={(e) => setAtual(e.target.value)} />
-        </div>
+        </div>}
       </div>
 
       <label htmlFor={`p-${id}`}>Prazo <small>(opcional)</small></label>
@@ -130,9 +152,10 @@ function FormAnual({ inicial, onSalvar, onCancelar, onApagar }: {
   )
 }
 
-function Cartao({ uid, a, podeSubir, podeDescer, onMover, onEditar, onArquivar }: {
+function Cartao({ uid, a, autoTexto, podeSubir, podeDescer, onMover, onEditar, onArquivar }: {
   uid: string
   a: Anual
+  autoTexto: string
   podeSubir: boolean
   podeDescer: boolean
   onMover: (dir: -1 | 1) => void
@@ -193,6 +216,8 @@ function Cartao({ uid, a, podeSubir, podeDescer, onMover, onEditar, onArquivar }
       {a.nota && <p>{a.nota}</p>}
       {ok ? (
         <button className="btn claro arquivar" onClick={onArquivar}>Arquivar</button>
+      ) : a.auto?.tipos?.length ? (
+        <p className="auto-info">Conta sozinho: {autoTexto}</p>
       ) : (
         <form onSubmit={somar}>
           <input inputMode="decimal" value={valor} onChange={(e) => setValor(e.target.value)}
@@ -205,7 +230,18 @@ function Cartao({ uid, a, podeSubir, podeDescer, onMover, onEditar, onArquivar }
 }
 
 export function Ano({ uid }: { uid: string }) {
-  const anuais = useColecao<Anual>(uid, 'anuais')
+  const anuaisDoc = useColecao<Anual>(uid, 'anuais')
+  const treinos = useColecao<Treino>(uid, 'treinos')
+  const { cfg: saude } = useSaude(uid)
+  const tiposTreino = saude.tipos.filter((t) => !t.arquivado)
+  // Metas automáticas: o atual vem da contagem de treinos no ano do prazo (ou no ano corrente)
+  const anuais = {
+    ...anuaisDoc,
+    itens: anuaisDoc.itens.map((a) =>
+      a.auto?.tipos?.length ? { ...a, atual: contarTreinos(treinos.itens, a.auto.tipos, a.prazo ? +a.prazo.slice(0, 4) : new Date().getFullYear()) } : a,
+    ),
+  }
+  const autoTexto = (a: Anual) => (a.auto?.tipos ?? []).map((id) => saude.tipos.find((t) => t.id === id)?.nome ?? id).join(' + ').toLowerCase()
   const toast = useToast()
   const [criando, setCriando] = useState(false)
   const [editando, setEditando] = useState<string | null>(null)
@@ -275,15 +311,15 @@ export function Ano({ uid }: { uid: string }) {
           </div>
         )}
         <div className="anos">
-          {criando && <FormAnual onSalvar={criar} onCancelar={() => setCriando(false)} />}
+          {criando && <FormAnual tiposTreino={tiposTreino} onSalvar={criar} onCancelar={() => setCriando(false)} />}
           {visiveis.map((a) => {
             if (editando === a.id) {
-              return <FormAnual key={a.id} inicial={a} onSalvar={(d) => salvar(a, d)} onCancelar={() => setEditando(null)} onApagar={() => apagar(a)} />
+              return <FormAnual key={a.id} inicial={a} tiposTreino={tiposTreino} onSalvar={(d) => salvar(a, d)} onCancelar={() => setEditando(null)} onApagar={() => apagar(a)} />
             }
             const grupo = batida(a) ? batidas : faltando
             const i = grupo.indexOf(a)
             return (
-              <Cartao key={a.id} uid={uid} a={a}
+              <Cartao key={a.id} uid={uid} a={a} autoTexto={autoTexto(a)}
                 podeSubir={i > 0} podeDescer={i < grupo.length - 1}
                 onMover={(dir) => mover(a, dir)}
                 onEditar={() => { setEditando(a.id); setCriando(false) }}

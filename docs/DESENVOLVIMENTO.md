@@ -37,6 +37,12 @@ Tudo fica em `usuarios/{uid}/...`, e as regras só deixam cada pessoa ler e escr
 - `anuais`: titulo, area, alvo, atual, prazo, ordem, nota, unidade (vazia = reais), arquivada
 - `gastos`: semana, valor, desc, criado
 - `config/geral`: limiteSemana, gastoAtivo (sem o campo = ligado)
+- `treinos`: data, tipo, fichaId, cargas (`{ exercicioId: kg }`), criado
+- `fichas`: nome, ordem, exercicios (`[{ id, nome, series, reps, carga }]`)
+- `dieta/{AAAA-MM-DD}`: itens (`{ itemId: true }`)
+- `pesos`: data, kg, criado (um por dia)
+- `config/saude`: tipos (`[{ id, nome, meta, cor, usaFicha, arquivado }]`), checklist, pesoAlvo
+- `anuais.auto`: `{ tipos: [...] }` quando a meta conta treinos sozinha (o `atual` é calculado)
 - `config/areas`: `{ lista: [{ id, nome, cor, arquivada }] }`, na ordem da tela
 
 O campo `area` das coleções guarda o **id** da área. As 5 áreas da primeira versão usam o nome

@@ -8,9 +8,11 @@ import { Semana } from './telas/Semana'
 import { Ano } from './telas/Ano'
 import { Config } from './telas/Config'
 import { Onboarding } from './telas/Onboarding'
+import { Saude } from './telas/Saude'
 
 const TELAS = [
   { id: 'semana', nome: 'Semana' },
+  { id: 'saude', nome: 'Saúde' },
   { id: 'ano', nome: 'Ano' },
   { id: 'config', nome: 'Config' },
 ] as const
@@ -77,6 +79,7 @@ function Telas({ user }: { user: User }) {
   return (
     <div className="app">
       {tela === 'semana' && <Semana uid={user.uid} />}
+      {tela === 'saude' && <Saude uid={user.uid} />}
       {tela === 'ano' && <Ano uid={user.uid} />}
       {tela === 'config' && <Config user={user} />}
       <nav className="abas" aria-label="Telas">
