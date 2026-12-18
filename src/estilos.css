@@ -150,7 +150,23 @@ li input.ed { flex: 1; height: 40px; border: 1.5px solid var(--cobalto); border-
 .config section { padding: 20px 0; border-bottom: 1px solid var(--linha); }
 .config h2 { font-size: 21px; margin-bottom: 6px; }
 .config p { color: var(--grafite); margin: 0 0 12px; }
-.config .versao { margin-top: 14px; font-size: 13px; }
+.config .versao { margin: 18px 0 0; font-size: 13px; color: var(--grafite); }
+.config .prefixo { align-self: center; font-weight: 600; color: var(--grafite); }
+.recolhe { border-bottom: 1px solid var(--linha); }
+.recolhe summary { list-style: none; cursor: pointer; padding: 20px 0; display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.recolhe summary::-webkit-details-marker { display: none; }
+.recolhe summary::after { content: '▾'; margin-left: auto; color: var(--grafite); }
+.recolhe[open] summary::after { content: '▴'; }
+.recolhe summary h2 { margin: 0; }
+.recolhe summary span { color: var(--grafite); font-size: 15px; }
+.recolhe .dentro { padding-bottom: 20px; }
+.recolhe h3 { font-size: 17px; margin: 6px 0 4px; }
+.recolhe .dentro > input { margin-bottom: 8px; }
+.recolhe .btn { margin-bottom: 18px; }
+.config .conta { display: flex; align-items: center; gap: 12px; }
+.config .conta img { border-radius: 50%; flex: none; }
+.config .conta div { flex: 1; display: flex; flex-direction: column; }
+.config .conta span { color: var(--grafite); font-size: 14px; overflow: hidden; text-overflow: ellipsis; }
 .linha-form { display: flex; gap: 8px; max-width: 360px; }
 .linha-form input { flex: 1; height: 44px; border-radius: var(--raio); border: 1.5px solid var(--linha); background: var(--folha); padding: 0 12px; font-size: 16px; }
 
