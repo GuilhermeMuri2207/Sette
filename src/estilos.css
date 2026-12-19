@@ -202,7 +202,16 @@ li input.ed { flex: 1; height: 40px; border: 1.5px solid var(--cobalto); border-
 .ano .detalhes::after { content: '▾'; font-size: 12px; }
 .ano .detalhes[aria-expanded=true]::after { content: '▴'; }
 .ano .detalhes:hover { color: var(--tinta); }
-.ano .detalhes-corpo p { margin-top: 4px; }
+.ano .detalhes-corpo { margin-top: 4px; padding: 10px 12px; border-radius: 10px; background: var(--papel); }
+.ano .detalhes-corpo dl { margin: 0; display: flex; flex-direction: column; gap: 6px; }
+.ano .detalhes-corpo dl div { display: grid; grid-template-columns: 84px 1fr; gap: 10px; font-size: 14px; }
+.ano .detalhes-corpo dt { color: var(--grafite); font-weight: 600; }
+.ano .detalhes-corpo dd { margin: 0; color: var(--tinta); }
+.ano .detalhes-corpo .nota-ano { margin: 10px 0 0; padding-top: 10px; border-top: 1px dashed var(--linha); font-size: 14px; color: var(--tinta); }
+.ano .detalhes-corpo .nota-ano:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
+.ano .detalhes-corpo ol.nota-ano, .ano .detalhes-corpo ul.nota-ano { padding-left: 22px; display: flex; flex-direction: column; gap: 4px; }
+.ano .detalhes-corpo .nota-ano li { display: list-item; min-height: 0; border: 0; padding-left: 2px; }
+.ano.editando textarea { width: 100%; border-radius: var(--raio); border: 1.5px solid var(--linha); background: var(--papel); padding: 10px 12px; font: inherit; font-size: 16px; resize: vertical; }
 
 /* Metas do ano: edição, ferramentas e concluídas */
 .nova-anual { margin-bottom: 16px; }

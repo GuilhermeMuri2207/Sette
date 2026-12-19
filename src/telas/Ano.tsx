@@ -140,8 +140,9 @@ function FormAnual({ inicial, tiposTreino, onSalvar, onCancelar, onApagar }: {
       <label htmlFor={`p-${id}`}>Prazo <small>(opcional)</small></label>
       <input id={`p-${id}`} type="month" value={prazo} onChange={(e) => setPrazo(e.target.value)} />
 
-      <label htmlFor={`n-${id}`}>Nota <small>(opcional)</small></label>
-      <input id={`n-${id}`} value={nota} maxLength={140} onChange={(e) => setNota(e.target.value)} />
+      <label htmlFor={`n-${id}`}>Nota <small>(opcional · um item por linha vira lista)</small></label>
+      <textarea id={`n-${id}`} value={nota} maxLength={600} rows={Math.min(6, Math.max(2, nota.split('\n').length + 1))}
+        placeholder={'Ex.:\n1 grupos e jogadores\n2 placar da partida'} onChange={(e) => setNota(e.target.value)} />
 
       {erro && <p className="aviso">{erro}</p>}
       <div className="acoes">
@@ -176,20 +177,29 @@ function Cartao({ uid, a, autoTexto, podeSubir, podeDescer, onMover, onEditar, o
   const faltam = un && Math.round(falta) === 1 ? 'Falta' : 'Faltam'
   const ok = batida(a)
 
-  let info = ''
-  if (!ok && a.prazo) {
-    const d = parse(a.prazo)
-    const hoje = new Date()
-    const meses = (d.getFullYear() - hoje.getFullYear()) * 12 + d.getMonth() - hoje.getMonth() + 1
-    const fimPrazo = new Date(d.getFullYear(), d.getMonth() + 1, 0)
-    const semanas = Math.ceil((fimPrazo.getTime() - hoje.getTime()) / (7 * 864e5))
-    info =
-      `${faltam} ${fm(falta)} · até ${MESES[d.getMonth()]}/${String(d.getFullYear()).slice(2)}` +
-      (meses > 0 ? ` · ~${un ? qtd(Math.ceil(falta / meses), un) : brl2(falta / meses)}/mês` : '') +
-      (!un && semanas > 0 ? ` · ~${brl2(falta / semanas)}/semana` : '')
-  } else if (!ok) {
-    info = `${faltam} ${fm(falta)}`
+  // Detalhes organizados em tópicos: quanto falta, prazo e ritmo necessário
+  const linhas: [string, string][] = []
+  if (!ok) {
+    linhas.push([faltam, fm(falta)])
+    if (a.prazo) {
+      const d = parse(a.prazo)
+      const hoje = new Date()
+      const meses = (d.getFullYear() - hoje.getFullYear()) * 12 + d.getMonth() - hoje.getMonth() + 1
+      const fimPrazo = new Date(d.getFullYear(), d.getMonth() + 1, 0)
+      const semanas = Math.ceil((fimPrazo.getTime() - hoje.getTime()) / (7 * 864e5))
+      const quando = `${MESES[d.getMonth()]}/${String(d.getFullYear()).slice(2)}`
+      linhas.push(['Prazo', meses > 0 ? `${quando} (${meses} ${meses === 1 ? 'mês' : 'meses'})` : `${quando} · já passou`])
+      if (meses > 0) {
+        linhas.push(['Por mês', un ? `~${qtd(Math.ceil(falta / meses), un)}` : `~${brl2(falta / meses)}`])
+        if (!un && semanas > 0) linhas.push(['Por semana', `~${brl2(falta / semanas)}`])
+      }
+    }
   }
+  // Nota com vários itens (uma por linha, ou separados por " · " ou ";") vira lista
+  const itensNota = (a.nota ?? '').split(/\n| · |;/).map((x) => x.trim()).filter(Boolean)
+  const numerada = itensNota.length > 1 && itensNota.every((x) => /^\d+[.)-]?\s+/.test(x))
+  const itensLimpos = (numerada ? itensNota.map((x) => x.replace(/^\d+[.)-]?\s+/, '')) : itensNota).map((x) => x.charAt(0).toUpperCase() + x.slice(1))
+  const temDetalhes = linhas.length > 0 || itensNota.length > 0
 
   async function somar(e: FormEvent) {
     e.preventDefault()
@@ -215,19 +225,26 @@ function Cartao({ uid, a, autoTexto, podeSubir, podeDescer, onMover, onEditar, o
       <div className="v">{un ? Math.round(atual) : brlc(atual)} <small>de {fm(alvo)}</small></div>
       <div className="t"><i style={{ width: p.toFixed(1) + '%' }} /></div>
       {ok && <p className="selo">✓ Meta batida!</p>}
-      {(!ok && info) || a.nota ? (
+      {temDetalhes && (
         <>
           <button className="detalhes" aria-expanded={detalhes} onClick={() => setDetalhes(!detalhes)}>
             {detalhes ? 'Esconder detalhes' : 'Ver detalhes'}
           </button>
           {detalhes && (
             <div className="detalhes-corpo">
-              {!ok && info && <p>{info}</p>}
-              {a.nota && <p>{a.nota}</p>}
+              {linhas.length > 0 && (
+                <dl>
+                  {linhas.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}
+                </dl>
+              )}
+              {itensLimpos.length === 1 && <p className="nota-ano">{itensLimpos[0]}</p>}
+              {itensLimpos.length > 1 && (numerada
+                ? <ol className="nota-ano">{itensLimpos.map((x, k) => <li key={k}>{x}</li>)}</ol>
+                : <ul className="nota-ano">{itensLimpos.map((x, k) => <li key={k}>{x}</li>)}</ul>)}
             </div>
           )}
         </>
-      ) : null}
+      )}
       {ok ? (
         <button className="btn claro arquivar" onClick={onArquivar}>Arquivar</button>
       ) : a.auto?.tipos?.length ? (
