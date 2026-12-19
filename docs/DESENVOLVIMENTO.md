@@ -19,14 +19,20 @@
 
 ## Publicar
 
+**Automático:** todo `git push` na `main` dispara o workflow `.github/workflows/deploy.yml`,
+que faz `npm ci`, `npm run build` e publica no Hosting. Dá pra acompanhar na aba **Actions** do
+repositório, e o botão **Run workflow** publica de novo sem precisar de commit.
+
+**Na mão** (se precisar):
+
 ```
 npm run build
 firebase deploy --only hosting
 ```
 
 No Windows PowerShell 5.1, rode um comando por linha (ele não aceita `&&`).
-Depois do primeiro deploy, confira se o domínio do Hosting está em
-**Authentication → Configurações → Domínios autorizados**.
+As regras do Firestore não são publicadas pelo workflow: quando mudar `firestore.rules`, rode
+`firebase deploy --only firestore:rules`.
 
 ## Dados (Firestore)
 
