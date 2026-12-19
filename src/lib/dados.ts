@@ -16,12 +16,16 @@ export interface Meta {
   obs: string
   origem: Origem
   criado: number
+  /** Dia marcado (AAAA-MM-DD, dentro da semana). Sem dia = vale a semana toda. */
+  dia?: string | null
 }
 
 export interface Recorrente {
   id: string
   area: Area
   texto: string
+  /** 0 = segunda … 6 = domingo. A meta nasce nesse dia em toda semana nova. */
+  diaSemana?: number | null
 }
 
 export interface Anual {

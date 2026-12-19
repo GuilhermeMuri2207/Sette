@@ -20,14 +20,14 @@
 
 ## O que ele faz
 
-- **A semana num placar.** Metas agrupadas por área, uma régua com os 7 dias e um contador grande de feitas/total.
+- **A semana num placar.** Metas agrupadas por área, uma régua com os 7 dias e um contador grande de feitas/total. Meta pode ter dia marcado: aparece na régua, num bloco "Pra hoje" e avisa quando atrasa.
 - **Semana nova sem retrabalho.** Um toque traz as metas que repetem toda semana e as que ficaram pendentes da anterior.
 - **Sequência de semanas boas.** Histórico das últimas semanas e quantas você fechou seguidas com 70% ou mais.
 - **Metas do ano.** Juntar uma grana, ler 12 livros, correr uma meia maratona: alvo, prazo e quanto falta por mês e por semana.
 - **Saúde.** Treinos com meta por semana (academia 3x, futevôlei 3x…), ficha do personal com a carga de cada exercício e a evolução, checklist da dieta e gráfico de peso com alvo. Uma meta do ano pode contar treinos sozinha.
 - **Gasto livre.** Um limite semanal opcional, com quanto já foi e quanto ainda dá por dia até domingo.
 - **Do seu jeito.** Áreas com nome, cor e ordem que você escolhe, e um onboarding curto no primeiro acesso.
-- **Feito pro celular.** Instala na tela inicial como app, abre até sem internet e sincroniza quando a conexão volta. Avisa quando tem versão nova. Tem modo escuro.
+- **Feito pro celular.** Instala na tela inicial como app, abre até sem internet e sincroniza quando a conexão volta. Avisa quando tem versão nova. Tem modo claro e escuro, automático ou escolhido na mão.
 
 <p align="center">
   <img src="docs/mais-telas.png" alt="Onboarding escolhendo áreas, lista de metas por área e a configuração das áreas" width="860">

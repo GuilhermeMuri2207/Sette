@@ -5,6 +5,7 @@ import { auth, db } from '../firebase'
 import { ajustesDoc, caminho, useAjustes } from '../lib/dados'
 import { AREAS_LEGADO, NOME_MAX, areasDoc, corLivre, type AreaCfg } from '../lib/areas'
 import { AreasConfig } from '../components/AreasConfig'
+import { useTema } from '../lib/tema'
 import { saudeDoc } from '../lib/saude'
 import { ymd } from '../lib/datas'
 import { NOME_APP, VERSAO } from '../lib/app'
@@ -14,6 +15,7 @@ const COLECOES = ['metas', 'recorrentes', 'anuais', 'gastos', 'treinos', 'fichas
 export function Config({ user }: { user: User }) {
   const [status, setStatus] = useState('')
   const ajustes = useAjustes(user.uid)
+  const { tema, escolher } = useTema()
   const [limite, setLimite] = useState<string | null>(null)
   const [salvo, setSalvo] = useState('')
   const [gastoLocal, setGastoLocal] = useState<boolean | null>(null)
@@ -114,6 +116,17 @@ export function Config({ user }: { user: User }) {
           </form>
           {salvo && <p className="aviso ok">{salvo}</p>}
           </>}
+        </section>
+
+        <section>
+          <h2>Aparência</h2>
+          <p>Vale só para este aparelho.</p>
+          <div className="segmentado" role="radiogroup" aria-label="Tema">
+            {([['auto', 'Automático'], ['claro', 'Claro'], ['escuro', 'Escuro']] as const).map(([v, r]) => (
+              <button key={v} role="radio" aria-checked={tema === v} onClick={() => escolher(v)}>{r}</button>
+            ))}
+          </div>
+          {tema === 'auto' && <p className="nota">Segue o modo claro/escuro do sistema.</p>}
         </section>
 
         <AreasConfig uid={user.uid} />

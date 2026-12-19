@@ -38,8 +38,8 @@ As regras do Firestore não são publicadas pelo workflow: quando mudar `firesto
 
 Tudo fica em `usuarios/{uid}/...`, e as regras só deixam cada pessoa ler e escrever a própria pasta.
 
-- `metas`: semana (segunda-feira AAAA-MM-DD), area, texto, feito, obs, origem (`""`, `"recorrente"`, `"pendente"`), criado
-- `recorrentes`: area, texto
+- `metas`: semana (segunda-feira AAAA-MM-DD), area, texto, feito, obs, origem (`""`, `"recorrente"`, `"pendente"`), criado, dia (AAAA-MM-DD ou null)
+- `recorrentes`: area, texto, diaSemana (0 = segunda … 6 = domingo, ou null)
 - `anuais`: titulo, area, alvo, atual, prazo, ordem, nota, unidade (vazia = reais), arquivada
 - `gastos`: semana, valor, desc, criado
 - `config/geral`: limiteSemana, gastoAtivo (sem o campo = ligado)
