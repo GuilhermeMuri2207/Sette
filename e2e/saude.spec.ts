@@ -5,9 +5,6 @@ test('treino rápido, ficha com cargas, dieta, peso e tipos', async ({ page }) =
   await abrirAba(page, 'Saúde')
   await expect(page.locator('.pt')).toHaveText([/Academia\s*0\/3/, /Futevôlei\s*0\/3/])
 
-  await page.getByRole('button', { name: '+ Futevôlei' }).click()
-  await expect.poll(async () => (await colecao(page, 'treinos')).map((t: any) => t.tipo)).toEqual(['futevolei'])
-
   // Ficha do personal
   await page.getByRole('button', { name: '+ Nova ficha' }).click()
   await page.getByLabel('Exercício 1', { exact: true }).fill('Supino')
@@ -18,6 +15,10 @@ test('treino rápido, ficha com cargas, dieta, peso e tipos', async ({ page }) =
   await page.locator('.ficha.editando').getByRole('button', { name: 'Salvar' }).click()
   await expect.poll(async () => (await colecao(page, 'fichas'))[0]?.exercicios.map((e: any) => [e.nome, e.series, e.reps, e.carga]))
     .toEqual([['Supino', 3, '10', 40], ['Agachamento', 3, '8-10', null]])
+
+  // Treino rápido (sem ficha): um toque e pronto
+  await page.getByRole('button', { name: '+ Futevôlei' }).click()
+  await expect.poll(async () => (await colecao(page, 'treinos')).map((t: any) => t.tipo)).toEqual(['futevolei'])
 
   // Academia com ficha: mostra a última carga e anota a de hoje
   await page.getByRole('button', { name: '+ Academia' }).click()

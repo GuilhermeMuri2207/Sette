@@ -520,5 +520,5 @@ li.atrasada .ck span { border-color: var(--sinal); }
 .abas a { flex: 1; max-width: 150px; text-align: center; padding: 10px 0; border-radius: var(--raio); color: var(--grafite); text-decoration: none; font-weight: 600; }
 .abas a[aria-current=page] { background: var(--tinta); color: var(--papel); }
 
-.toast { position: fixed; left: 50%; bottom: calc(86px + env(safe-area-inset-bottom)); transform: translateX(-50%); background: var(--tinta); color: var(--papel); padding: 10px 12px 10px 16px; border-radius: 12px; display: flex; align-items: center; gap: 12px; font-size: 15px; z-index: 9; max-width: calc(100vw - 24px); }
-.toast button { height: 40px; border: 0; border-radius: 8px; background: var(--cobalto); color: #fff; font-weight: 600; padding: 0 14px; }
+.toast { pointer-events: none; position: fixed; left: 50%; bottom: calc(86px + env(safe-area-inset-bottom)); transform: translateX(-50%); background: var(--tinta); color: var(--papel); padding: 10px 12px 10px 16px; border-radius: 12px; display: flex; align-items: center; gap: 12px; font-size: 15px; z-index: 9; max-width: calc(100vw - 24px); }
+.toast button { pointer-events: auto; height: 40px; border: 0; border-radius: 8px; background: var(--cobalto); color: #fff; font-weight: 600; padding: 0 14px; }

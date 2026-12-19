@@ -4,11 +4,21 @@ import { test as base, expect, type Page } from '@playwright/test'
 export const HOJE = new Date('2026-12-18T10:00:00-03:00')
 
 export const test = base.extend({
-  page: async ({ page }, usar) => {
+  page: async ({ page }, usar, info) => {
     await page.clock.setFixedTime(HOJE)
     const erros: string[] = []
     page.on('pageerror', (e) => erros.push(e.message))
     await usar(page)
+    if (info.status !== info.expectedStatus) {
+      // Aparece no log do GitHub Actions: o que estava na tela quando o teste falhou
+      const tela = await page.evaluate(() => ({
+        avisos: [...document.querySelectorAll('.aviso')].map((e) => e.textContent),
+        toast: document.querySelector('.toast')?.textContent ?? null,
+        foco: document.activeElement?.outerHTML.slice(0, 160),
+        texto: document.body.innerText.replace(/\s+/g, ' ').slice(-1500),
+      })).catch(() => null)
+      console.log(`\n--- Tela no momento da falha (${info.title}) ---\n${JSON.stringify(tela, null, 2)}\n`)
+    }
     expect(erros, 'erros de JavaScript na página').toEqual([])
   },
 })
