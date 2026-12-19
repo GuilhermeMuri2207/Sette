@@ -164,6 +164,7 @@ function Cartao({ uid, a, autoTexto, podeSubir, podeDescer, onMover, onEditar, o
   onArquivar: () => void
 }) {
   const [valor, setValor] = useState('')
+  const [detalhes, setDetalhes] = useState(false)
   const toast = useToast()
   const area = useAreas().da(a.area)
   const un = a.unidade
@@ -213,8 +214,20 @@ function Cartao({ uid, a, autoTexto, podeSubir, podeDescer, onMover, onEditar, o
       <h3>{a.titulo}</h3>
       <div className="v">{un ? Math.round(atual) : brlc(atual)} <small>de {fm(alvo)}</small></div>
       <div className="t"><i style={{ width: p.toFixed(1) + '%' }} /></div>
-      {ok ? <p className="selo">✓ Meta batida!</p> : <p>{info}</p>}
-      {a.nota && <p>{a.nota}</p>}
+      {ok && <p className="selo">✓ Meta batida!</p>}
+      {(!ok && info) || a.nota ? (
+        <>
+          <button className="detalhes" aria-expanded={detalhes} onClick={() => setDetalhes(!detalhes)}>
+            {detalhes ? 'Esconder detalhes' : 'Ver detalhes'}
+          </button>
+          {detalhes && (
+            <div className="detalhes-corpo">
+              {!ok && info && <p>{info}</p>}
+              {a.nota && <p>{a.nota}</p>}
+            </div>
+          )}
+        </>
+      ) : null}
       {ok ? (
         <button className="btn claro arquivar" onClick={onArquivar}>Arquivar</button>
       ) : a.auto?.tipos?.length ? (

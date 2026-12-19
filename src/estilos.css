@@ -197,6 +197,13 @@ li input.ed { flex: 1; height: 40px; border: 1.5px solid var(--cobalto); border-
 .arquivadas .btn { height: 40px; padding: 0 14px; font-size: 14px; }
 .vazio a.btn { display: inline-flex; align-items: center; text-decoration: none; }
 
+/* Metas do ano: detalhes recolhidos */
+.ano .detalhes { display: inline-flex; align-items: center; gap: 4px; min-height: 36px; margin-top: 8px; padding: 0; border: 0; background: none; color: var(--grafite); font-size: 14px; font-weight: 600; }
+.ano .detalhes::after { content: '▾'; font-size: 12px; }
+.ano .detalhes[aria-expanded=true]::after { content: '▴'; }
+.ano .detalhes:hover { color: var(--tinta); }
+.ano .detalhes-corpo p { margin-top: 4px; }
+
 /* Metas do ano: edição, ferramentas e concluídas */
 .nova-anual { margin-bottom: 16px; }
 .ano .top .ferramentas { margin-left: auto; display: flex; margin-right: -10px; margin-top: -10px; }
