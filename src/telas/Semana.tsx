@@ -8,6 +8,7 @@ import { useToast } from '../components/Toast'
 import { GastoSemana } from '../components/GastoSemana'
 import { ResumoSemana } from '../components/ResumoSemana'
 import { ResumoSaude } from '../components/ResumoSaude'
+import { AvisoRetro } from '../components/RetroAcesso'
 
 const DIAS = ['seg', 'ter', 'qua', 'qui', 'sex', 'sáb', 'dom']
 
@@ -262,6 +263,7 @@ export function Semana({ uid }: { uid: string }) {
       </header>
 
       <main className="largura conteudo">
+        {semana === HOJE && <AvisoRetro uid={uid} />}
         {semana === HOJE && metas.pronto && <ResumoSemana uid={uid} metas={metas.itens} />}
         <ResumoSaude uid={uid} semana={semana} />
         {gastoAtivo !== false && <GastoSemana uid={uid} semana={semana} />}

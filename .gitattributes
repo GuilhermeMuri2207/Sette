@@ -1,0 +1,4 @@
+# Quebra de linha sempre LF no repositório (cala o aviso LF/CRLF no Windows)
+* text=auto eol=lf
+*.png binary
+*.woff2 binary

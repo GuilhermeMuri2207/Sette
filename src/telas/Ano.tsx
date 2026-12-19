@@ -5,6 +5,7 @@ import { brl2, brlc, caminho, useColecao, type Anual } from '../lib/dados'
 import { useAreas } from '../lib/areas'
 import { MESES, parse } from '../lib/datas'
 import { useToast } from '../components/Toast'
+import { ListaRetros } from '../components/RetroAcesso'
 import { contarTreinos, useSaude, type TipoTreino, type Treino } from '../lib/saude'
 
 type DadosAnual = Omit<Anual, 'id' | 'ordem' | 'arquivada'>
@@ -301,6 +302,7 @@ export function Ano({ uid }: { uid: string }) {
         </div>
       </header>
       <main className="largura conteudo">
+        <ListaRetros uid={uid} />
         {!criando && (visiveis.length > 0 || arquivadas.length > 0) && (
           <button className="btn nova-anual" onClick={() => { setCriando(true); setEditando(null) }}>+ Nova meta do ano</button>
         )}

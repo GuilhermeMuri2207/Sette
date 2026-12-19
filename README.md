@@ -23,6 +23,7 @@
 - **A semana num placar.** Metas agrupadas por área, uma régua com os 7 dias e um contador grande de feitas/total. Meta pode ter dia marcado: aparece na régua, num bloco "Pra hoje" e avisa quando atrasa.
 - **Semana nova sem retrabalho.** Um toque traz as metas que repetem toda semana e as que ficaram pendentes da anterior.
 - **Sequência de semanas boas.** Histórico das últimas semanas e quantas você fechou seguidas com 70% ou mais.
+- **Retrospectiva.** No fim de cada mês e do ano, o Sette conta tua história em cards estilo stories: semanas boas, área mais forte, treinos, a meta que mais voltou como pendente. O card final vira imagem pra compartilhar.
 - **Metas do ano.** Juntar uma grana, ler 12 livros, correr uma meia maratona: alvo, prazo e quanto falta por mês e por semana.
 - **Saúde.** Treinos com meta por semana (academia 3x, futevôlei 3x…), ficha do personal com a carga de cada exercício e a evolução, checklist da dieta e gráfico de peso com alvo. Uma meta do ano pode contar treinos sozinha.
 - **Gasto livre.** Um limite semanal opcional, com quanto já foi e quanto ainda dá por dia até domingo.

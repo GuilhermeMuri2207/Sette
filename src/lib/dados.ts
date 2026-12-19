@@ -57,6 +57,8 @@ export interface Ajustes {
   gastoAtivo?: boolean
   /** Segunda-feira da última semana cujo resumo foi fechado. */
   resumoVisto?: string
+  /** Retrospectivas já abertas ou dispensadas ("2026", "2026-11"…), pra não avisar de novo. */
+  retrosVistos?: string[]
 }
 export const AJUSTES_PADRAO: Ajustes = { limiteSemana: 210 }
 

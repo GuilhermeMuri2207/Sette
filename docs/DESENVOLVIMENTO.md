@@ -42,7 +42,7 @@ Tudo fica em `usuarios/{uid}/...`, e as regras só deixam cada pessoa ler e escr
 - `recorrentes`: area, texto, diaSemana (0 = segunda … 6 = domingo, ou null)
 - `anuais`: titulo, area, alvo, atual, prazo, ordem, nota, unidade (vazia = reais), arquivada
 - `gastos`: semana, valor, desc, criado
-- `config/geral`: limiteSemana, gastoAtivo (sem o campo = ligado)
+- `config/geral`: limiteSemana, gastoAtivo (sem o campo = ligado), resumoVisto, retrosVistos
 - `treinos`: data, tipo, fichaId, cargas (`{ exercicioId: kg }`), criado
 - `fichas`: nome, ordem, exercicios (`[{ id, nome, series, reps, carga }]`)
 - `dieta/{AAAA-MM-DD}`: itens (`{ itemId: true }`)
