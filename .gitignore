@@ -5,3 +5,5 @@ dist
 *.log
 dados/
 tsconfig.tsbuildinfo
+test-results
+playwright-report

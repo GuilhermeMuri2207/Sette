@@ -116,7 +116,8 @@ export function calcularRetro(id: string, f: Fontes): RetroDados | null {
   for (const m of ms) {
     if (m.origem !== 'pendente') continue
     const k = chave(m.area, m.texto)
-    pend.set(k, { texto: m.texto, vezes: (pend.get(k)?.vezes ?? 0) + 1 })
+    // Mantém o texto da primeira vez que apareceu (as outras podem ter maiúscula/espaço diferente)
+    pend.set(k, { texto: pend.get(k)?.texto ?? m.texto.trim(), vezes: (pend.get(k)?.vezes ?? 0) + 1 })
   }
   const teimosa = [...pend.values()].sort((a, b) => b.vezes - a.vezes)[0]
 

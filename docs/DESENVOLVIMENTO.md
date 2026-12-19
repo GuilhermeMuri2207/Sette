@@ -17,6 +17,27 @@
    npm run dev
    ```
 
+## Testes
+
+São dois tipos, e os dois rodam no GitHub antes de cada publicação (se algum falhar, não publica):
+
+- **Unidade (Vitest)**, em `src/**/*.test.ts`: as contas que não dependem de tela (retrospectiva,
+  números, plural das unidades, migração das áreas, datas). Rodam em ~2 segundos.
+- **Ponta a ponta (Playwright)**, em `e2e/*.spec.ts`: abrem o app num navegador de celular e fazem
+  os fluxos de verdade (onboarding, áreas, meta com dia, metas do ano, saúde, retrospectiva, tema).
+  O app roda com um **Firebase falso em memória** (`e2e/app/firebase/`), então não toca nos teus
+  dados, e com o relógio parado em sex 18/dez/2026 10h, pra dar sempre o mesmo resultado.
+
+```
+npm test                       # unidade
+npx playwright install chromium   # só na primeira vez, baixa o navegador dos testes
+npm run test:e2e               # ponta a ponta
+npx playwright test --ui       # modo visual: vê cada teste rodando, passo a passo
+```
+
+O app de teste também abre no navegador: `npx vite --config e2e/vite.config.ts` e depois
+`http://localhost:5199/?demo` (usuária fictícia), `/?novo` (usuário novo) ou `/` (dados antigos).
+
 ## Publicar
 
 **Automático:** todo `git push` na `main` dispara o workflow `.github/workflows/deploy.yml`,

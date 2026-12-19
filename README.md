@@ -11,7 +11,8 @@
 </p>
 
 <p align="center">
-  <a href="https://usesette.web.app"><b>usesette.web.app</b></a>
+  <a href="https://usesette.web.app"><b>usesette.web.app</b></a><br><br>
+  <a href="https://github.com/GuilhermeMuri2207/Sette/actions/workflows/deploy.yml"><img src="https://github.com/GuilhermeMuri2207/Sette/actions/workflows/deploy.yml/badge.svg" alt="Testes e deploy"></a>
 </p>
 
 <p align="center">
@@ -37,7 +38,7 @@
 ## Feito com
 
 React, TypeScript e Vite no front; Firebase Auth (Google), Firestore com cache offline e Hosting no back; service worker com Workbox (vite-plugin-pwa).
-Tipografia em Bricolage Grotesque e Instrument Sans.
+Testado com Vitest (lógica) e Playwright (fluxos completos num navegador de celular, com Firebase falso em memória); cada push na `main` roda os testes e só publica se passarem. Tipografia em Bricolage Grotesque e Instrument Sans.
 
 <details>
 <summary><b>Rodar localmente</b></summary>

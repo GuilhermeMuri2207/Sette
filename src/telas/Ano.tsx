@@ -1,7 +1,8 @@
 import { useState, type FormEvent } from 'react'
 import { addDoc, deleteDoc, doc, setDoc, updateDoc, writeBatch } from 'firebase/firestore'
 import { db } from '../firebase'
-import { brl2, brlc, caminho, useColecao, type Anual } from '../lib/dados'
+import { qtd } from '../lib/formato'
+import { brl2, brlc, caminho, lerNumero, useColecao, type Anual } from '../lib/dados'
 import { useAreas } from '../lib/areas'
 import { MESES, parse } from '../lib/datas'
 import { useToast } from '../components/Toast'
@@ -10,21 +11,7 @@ import { contarTreinos, useSaude, type TipoTreino, type Treino } from '../lib/sa
 
 type DadosAnual = Omit<Anual, 'id' | 'ordem' | 'arquivada'>
 
-/** "1 livro", "3 livros", "1 sessão": tira o plural da unidade quando é 1. */
-const REGRAS_SINGULAR: [RegExp, string][] = [[/ões$/, 'ão'], [/ns$/, 'm'], [/zes$/, 'z'], [/ais$/, 'al'], [/res$/, 'r'], [/([^sáéíóúâêô])s$/, '$1']]
-const singular = (un: string) => {
-  if (un.length < 3) return un // km, kg, h
-  const r = REGRAS_SINGULAR.find(([re]) => re.test(un))
-  return r ? un.replace(r[0], r[1]) : un
-}
-const qtd = (n: number, un: string) => `${n} ${n === 1 ? singular(un) : un}`
-
 const batida = (a: Anual) => (+a.alvo || 0) > 0 && (+a.atual || 0) >= (+a.alvo || 0)
-/** Aceita "1500", "1500.5", "1.500,50" e "1500,5". */
-const numero = (s: string) => {
-  const t = s.trim().replace(/\s|R\$/g, '')
-  return parseFloat(t.includes(',') ? t.replace(/\./g, '').replace(',', '.') : t)
-}
 const textoNum = (n: number | undefined) => (n ? String(n).replace('.', ',') : '')
 
 const Ic = ({ d }: { d: string }) => (
@@ -58,8 +45,8 @@ function FormAnual({ inicial, tiposTreino, onSalvar, onCancelar, onApagar }: {
 
   async function salvar(e: FormEvent) {
     e.preventDefault()
-    const vAlvo = numero(alvo)
-    const vAtual = !auto && atual.trim() ? numero(atual) : 0
+    const vAlvo = lerNumero(alvo)
+    const vAtual = !auto && atual.trim() ? lerNumero(atual) : 0
     const un = unidade.trim()
     const p = !titulo.trim() ? 'Dá um nome pra meta.'
       : !area ? 'Escolha uma área.'
@@ -203,7 +190,7 @@ function Cartao({ uid, a, autoTexto, podeSubir, podeDescer, onMover, onEditar, o
 
   async function somar(e: FormEvent) {
     e.preventDefault()
-    const v = numero(valor)
+    const v = lerNumero(valor)
     if (!(v > 0)) return
     setValor('')
     const ref = doc(db, 'usuarios', uid, 'anuais', a.id)
