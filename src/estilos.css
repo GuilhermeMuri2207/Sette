@@ -70,22 +70,6 @@ input, select { accent-color: var(--cobalto); }
 .conteudo { padding-top: 24px; }
 
 /* Gasto livre: uma linha de caixa, não um cartão */
-.gasto { padding: 2px 0 16px; margin-bottom: 20px; border-bottom: 1px dashed var(--linha); }
-.gasto-topo { width: 100%; display: flex; align-items: center; gap: 10px; border: 0; background: none; padding: 8px 0 0; text-align: left; min-height: 44px; }
-.gasto-topo > div { flex: 1; }
-.gasto h2 { font-size: 19px; }
-.gasto p { margin: 2px 0 0; font-size: 15px; color: var(--grafite); font-variant-numeric: tabular-nums; }
-.gasto .seta { color: var(--grafite); width: 24px; text-align: center; }
-.gasto .t { height: 6px; border-radius: 99px; background: var(--linha); margin-top: 12px; overflow: hidden; }
-.gasto .t i { display: block; height: 100%; background: var(--tinta); border-radius: 99px; transition: width .4s; }
-.gasto.estourou .t i { background: var(--sinal); }
-.gasto.estourou p { color: var(--sinal); }
-.gasto form { display: grid; grid-template-columns: 120px minmax(0,1fr) auto; gap: 8px; margin-top: 14px; }
-.gasto form input { height: 44px; border-radius: var(--raio); border: 1.5px solid var(--linha); background: var(--folha); padding: 0 12px; font-size: 16px; }
-.gasto ul { margin-top: 10px; }
-.gasto li { min-height: 48px; padding-left: 2px; }
-.gasto li b { font-weight: 600; font-size: 15px; font-variant-numeric: tabular-nums; }
-@media (max-width: 480px) { .gasto form { grid-template-columns: 1fr 1fr; } .gasto form .btn { grid-column: 1 / -1; } }
 
 /* Nova meta */
 
@@ -565,3 +549,23 @@ li .tx small.info .rep { color: var(--cobalto); display: inline-flex; }
 .barra-ano { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
 .barra-ano .nova-anual { margin-bottom: 0; }
 .ano .somar { margin-top: 12px; height: 40px; padding: 0 14px; border-radius: var(--raio); border: 0; background: var(--cobalto-claro); color: var(--cobalto); font-weight: 600; font-size: 15px; }
+
+/* Gasto livre: card só de leitura na Semana; lançar fica na folha */
+.gasto { display: block; width: 100%; text-align: left; border: 0; background: var(--folha); border-radius: 14px; padding: 14px 16px; margin-bottom: 20px; box-shadow: 0 0 0 1.5px var(--linha); font: inherit; color: inherit; cursor: pointer; }
+.gasto-linha { display: flex; align-items: baseline; gap: 10px; }
+.gasto-linha b { font-family: var(--display); font-size: 17px; }
+.gasto-valor { margin-left: auto; font-weight: 700; font-variant-numeric: tabular-nums; }
+.gasto-valor small { font-weight: 500; color: var(--grafite); font-size: 14px; }
+.gasto .t { display: block; height: 6px; border-radius: 99px; background: var(--linha); margin: 10px 0 8px; overflow: hidden; }
+.gasto .t i { display: block; height: 100%; background: var(--tinta); border-radius: 99px; transition: width .4s; }
+.gasto-sub { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--grafite); font-variant-numeric: tabular-nums; }
+.gasto-mais { margin-left: auto; color: var(--cobalto); font-weight: 600; white-space: nowrap; }
+.gasto.estourou .t i { background: var(--sinal); }
+.gasto.estourou .gasto-sub, .gasto.estourou .gasto-valor { color: var(--sinal); }
+.gasto-entrada { display: flex; align-items: center; gap: 8px; border-bottom: 2px solid var(--cobalto); padding-bottom: 4px; }
+.gasto-entrada .prefixo { font: 700 28px var(--display); color: var(--grafite); }
+.folha .gasto-entrada input { border: 0; background: none; height: 56px; font: 800 40px var(--display); padding: 0; letter-spacing: -0.02em; }
+.folha .gasto-entrada input:focus { border: 0; }
+.gasto-resumo { margin: 16px 0 4px; font-size: 14px; color: var(--grafite); font-variant-numeric: tabular-nums; }
+.gasto-lista li { min-height: 48px; padding-left: 2px; }
+.gasto-lista li b { font-weight: 600; font-size: 15px; font-variant-numeric: tabular-nums; }

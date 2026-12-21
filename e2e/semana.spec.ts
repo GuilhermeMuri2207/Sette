@@ -96,3 +96,29 @@ test('resumo da semana passada aparece e some ao fechar', async ({ page }) => {
   await expect(resumo).toHaveCount(0)
   expect(await documento(page, 'config/geral')).toMatchObject({ resumoVisto: '2026-12-07' })
 })
+
+test('gasto livre: card só mostra, a folha lança e lista', async ({ page }) => {
+  await page.goto('/?demo&nome=Lia')
+  const card = page.locator('button.gasto')
+  await expect(card.locator('input')).toHaveCount(0)
+  const antes = (await colecao(page, 'gastos')).length
+  await card.click()
+  const folha = page.getByRole('dialog', { name: 'Gastos da semana' })
+  await expect(folha.getByRole('button', { name: 'Lançar' })).toBeDisabled()
+  await folha.getByLabel('Valor do gasto').fill('12,50')
+  await folha.getByLabel('Descrição do gasto').fill('açaí')
+  await folha.getByRole('button', { name: 'Lançar' }).click()
+  await expect(folha).toHaveCount(0)
+  await expect(page.locator('.toast').first()).toContainText('R$ 12,50 lançado')
+  await expect.poll(async () => (await colecao(page, 'gastos')).length).toBe(antes + 1)
+  expect((await colecao(page, 'gastos')).find((g: any) => g.desc === 'açaí')).toMatchObject({ valor: 12.5, semana: '2026-12-14' })
+})
+
+test('link #gasto abre direto a folha de lançar', async ({ page }) => {
+  await page.goto('/?demo&nome=Lia#gasto')
+  await expect(page.getByRole('dialog', { name: 'Gastos da semana' })).toBeVisible()
+  await expect(page.getByLabel('Valor do gasto')).toBeFocused()
+  await page.getByRole('button', { name: 'Fechar' }).click()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  expect(new URL(page.url()).hash).toBe('#semana')
+})
