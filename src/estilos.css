@@ -522,3 +522,21 @@ li.atrasada .ck span { border-color: var(--sinal); }
 
 .toast { pointer-events: none; position: fixed; left: 50%; bottom: calc(86px + env(safe-area-inset-bottom)); transform: translateX(-50%); background: var(--tinta); color: var(--papel); padding: 10px 12px 10px 16px; border-radius: 12px; display: flex; align-items: center; gap: 12px; font-size: 15px; z-index: 9; max-width: calc(100vw - 24px); }
 .toast button { pointer-events: auto; height: 40px; border: 0; border-radius: 8px; background: var(--cobalto); color: #fff; font-weight: 600; padding: 0 14px; }
+
+/* Privacidade e apagar conta */
+.login .rodape { color: var(--grafite); font-size: 14px; justify-self: center; }
+.config .versao a { color: inherit; }
+.topo .voltar { background: none; border: 0; padding: 0; margin: 0 0 14px; color: var(--grafite); font-size: 15px; }
+.privacidade section { padding: 18px 0; border-bottom: 1px solid var(--linha); }
+.privacidade section:last-child { border-bottom: 0; }
+.privacidade h2 { font-size: 21px; margin-bottom: 8px; }
+.privacidade p, .privacidade li { color: var(--grafite); max-width: 62ch; }
+.privacidade p { margin: 0 0 10px; }
+.privacidade ul { margin: 0 0 10px; padding-left: 20px; list-style: disc; display: flex; flex-direction: column; gap: 8px; }
+.privacidade li { display: list-item; min-height: 0; border: 0; padding-left: 2px; }
+.privacidade b { color: var(--tinta); }
+.privacidade a, .apagar-conta a { color: var(--cobalto); }
+.apagar-conta summary h2 { color: var(--sinal); }
+.apagar-conta form { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.apagar-conta input { height: 44px; width: min(100%, 240px); border: 1.5px solid var(--linha); border-radius: var(--raio); background: var(--folha); padding: 0 12px; font-size: 16px; letter-spacing: 0.08em; }
+.btn.perigo-cheio { background: var(--sinal); color: #fff; margin-top: 4px; }

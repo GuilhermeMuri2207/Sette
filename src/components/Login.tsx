@@ -26,6 +26,7 @@ export function Login() {
         </p>
       )}
       {erro && <p className="aviso">{erro}</p>}
+      <a className="rodape" href="#privacidade">Privacidade</a>
     </main>
   )
 }

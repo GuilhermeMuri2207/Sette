@@ -2,15 +2,14 @@ import { useState } from 'react'
 import { signOut, type User } from 'firebase/auth'
 import { doc, getDoc, getDocs, setDoc, writeBatch } from 'firebase/firestore'
 import { auth, db } from '../firebase'
-import { ajustesDoc, caminho, useAjustes } from '../lib/dados'
+import { COLECOES, ajustesDoc, caminho, useAjustes } from '../lib/dados'
 import { AREAS_LEGADO, NOME_MAX, areasDoc, corLivre, type AreaCfg } from '../lib/areas'
 import { AreasConfig } from '../components/AreasConfig'
 import { useTema } from '../lib/tema'
 import { saudeDoc } from '../lib/saude'
 import { ymd } from '../lib/datas'
 import { NOME_APP, VERSAO } from '../lib/app'
-
-const COLECOES = ['metas', 'recorrentes', 'anuais', 'gastos', 'treinos', 'fichas', 'dieta', 'pesos'] as const
+import { ApagarConta } from '../components/ApagarConta'
 
 export function Config({ user }: { user: User }) {
   const [status, setStatus] = useState('')
@@ -152,7 +151,12 @@ export function Config({ user }: { user: User }) {
           </div>
           <button className="btn claro" onClick={() => signOut(auth)}>Sair</button>
         </section>
-        <p className="versao">{NOME_APP} v{VERSAO}</p>
+
+        <ApagarConta user={user} />
+
+        <p className="versao">
+          {NOME_APP} v{VERSAO} · <a href="#privacidade">Privacidade</a>
+        </p>
       </main>
     </>
   )

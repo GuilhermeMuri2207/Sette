@@ -63,6 +63,8 @@ export interface Ajustes {
 export const AJUSTES_PADRAO: Ajustes = { limiteSemana: 210 }
 
 export type Colecao = 'metas' | 'recorrentes' | 'anuais' | 'gastos' | 'treinos' | 'fichas' | 'dieta' | 'pesos'
+/** Todas as coleções de dados do usuário (backup e apagar conta usam esta lista). */
+export const COLECOES = ['metas', 'recorrentes', 'anuais', 'gastos', 'treinos', 'fichas', 'dieta', 'pesos'] as const satisfies readonly Colecao[]
 
 export const caminho = (uid: string, colecao: Colecao) => collection(db, 'usuarios', uid, colecao)
 export const ajustesDoc = (uid: string) => doc(db, 'usuarios', uid, 'config', 'geral')

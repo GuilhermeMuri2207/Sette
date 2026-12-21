@@ -9,6 +9,7 @@ import { Ano } from './telas/Ano'
 import { Config } from './telas/Config'
 import { Onboarding } from './telas/Onboarding'
 import { Saude } from './telas/Saude'
+import { Privacidade } from './telas/Privacidade'
 
 const TELAS = [
   { id: 'semana', nome: 'Semana' },
@@ -25,9 +26,17 @@ const telaDoHash = (): TelaId => {
 
 export default function App() {
   const [user, setUser] = useState<User | null | undefined>(undefined)
+  const [privacidade, setPrivacidade] = useState(() => location.hash === '#privacidade')
 
   useEffect(() => onAuthStateChanged(auth, setUser), [])
+  useEffect(() => {
+    const f = () => setPrivacidade(location.hash === '#privacidade')
+    addEventListener('hashchange', f)
+    return () => removeEventListener('hashchange', f)
+  }, [])
 
+  // Abre com ou sem login (o link fica na tela de login e na Config)
+  if (privacidade) return <Privacidade />
   if (user === undefined) return <p className="carregando">Carregando…</p>
   if (!user) return <Login />
 

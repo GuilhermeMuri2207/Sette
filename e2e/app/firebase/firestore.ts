@@ -18,7 +18,7 @@ const docSnap = (path: string) => {
 const colSnap = (path: string) => {
   const docs = [...store.keys()]
     .filter((k) => k.startsWith(path + '/') && !k.slice(path.length + 1).includes('/'))
-    .map((k) => ({ id: k.split('/').pop(), data: () => store.get(k), get: (f: string) => store.get(k)?.[f] }))
+    .map((k) => ({ id: k.split('/').pop(), ref: { path: k }, data: () => store.get(k), get: (f: string) => store.get(k)?.[f] }))
   return { docs, forEach: (f: any) => docs.forEach(f), metadata: { fromCache: false } }
 }
 const avisar = () => setTimeout(() => ouvintes.forEach((o) => o.cb(o.col ? colSnap(o.path) : docSnap(o.path))))
@@ -58,6 +58,7 @@ export const writeBatch = () => {
   return {
     set: (r: any, d: Dados) => { semUndefined(d); ops.push(() => store.set(r.path, d)) },
     update: (r: any, d: Dados) => { semUndefined(d); ops.push(() => store.set(r.path, { ...store.get(r.path), ...d })) },
+    delete: (r: any) => { ops.push(() => store.delete(r.path)) },
     commit: async () => { ops.forEach((f) => f()); avisar() },
   }
 }
