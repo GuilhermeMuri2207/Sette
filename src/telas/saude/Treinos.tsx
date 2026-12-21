@@ -163,8 +163,8 @@ export function Treinos({ uid, semana, cfg, salvarCfg, treinos, fichas }: {
             </label>
             <div className="botoes-treino">
               {tipos.map((t) => (
-                <button key={t.id} className="btn" style={{ background: t.cor, color: '#fff' }} disabled={diaEfetivo > hoje} onClick={() => registrar(t)}>
-                  + {t.nome}
+                <button key={t.id} className="btn" style={{ ['--cor' as string]: t.cor }} disabled={diaEfetivo > hoje} onClick={() => registrar(t)}>
+                  <span>+</span> {t.nome}
                 </button>
               ))}
             </div>

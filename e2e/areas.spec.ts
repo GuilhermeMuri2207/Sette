@@ -34,6 +34,7 @@ test('criar, renomear, reordenar, trocar cor, arquivar e apagar áreas', async (
 
   // Na semana: área arquivada some do select, mas as metas dela continuam aparecendo
   await abrirAba(page, 'Semana')
+  await page.getByLabel('Nova meta').fill('x')
   await expect(page.locator('.nova select').first().locator('option')).toHaveText(['Trabalho', 'Finanças', 'Projetos pessoais', 'Confeitaria'])
   await expect(page.locator('section.area h2', { hasText: 'Vida pessoal' })).toBeVisible()
 })

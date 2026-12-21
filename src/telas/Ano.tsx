@@ -141,10 +141,12 @@ function FormAnual({ inicial, tiposTreino, onSalvar, onCancelar, onApagar }: {
   )
 }
 
-function Cartao({ uid, a, autoTexto, podeSubir, podeDescer, onMover, onEditar, onArquivar }: {
+function Cartao({ uid, a, autoTexto, organizando, podeSubir, podeDescer, onMover, onEditar, onArquivar }: {
   uid: string
   a: Anual
   autoTexto: string
+  /** Modo "Organizar": mostra as setas de reordenar no lugar do lápis. */
+  organizando: boolean
   podeSubir: boolean
   podeDescer: boolean
   onMover: (dir: -1 | 1) => void
@@ -152,6 +154,8 @@ function Cartao({ uid, a, autoTexto, podeSubir, podeDescer, onMover, onEditar, o
   onArquivar: () => void
 }) {
   const [valor, setValor] = useState('')
+  // O campo de somar só aparece quando a pessoa toca em "+ Somar"
+  const [somando, setSomando] = useState(false)
   const [detalhes, setDetalhes] = useState(false)
   const toast = useToast()
   const area = useAreas().da(a.area)
@@ -193,6 +197,7 @@ function Cartao({ uid, a, autoTexto, podeSubir, podeDescer, onMover, onEditar, o
     const v = lerNumero(valor)
     if (!(v > 0)) return
     setValor('')
+    setSomando(false)
     const ref = doc(db, 'usuarios', uid, 'anuais', a.id)
     await updateDoc(ref, { atual: Math.round((atual + v) * 100) / 100 })
     toast((un ? `+${qtd(v, un)} em ` : `${brlc(v)} guardado em `) + a.titulo, () => updateDoc(ref, { atual }))
@@ -203,9 +208,14 @@ function Cartao({ uid, a, autoTexto, podeSubir, podeDescer, onMover, onEditar, o
       <div className="top">
         <b style={{ background: area.cor }} />{area.nome}
         <span className="ferramentas">
-          <button className="ic" aria-label={`Subir ${a.titulo}`} disabled={!podeSubir} onClick={() => onMover(-1)}><Ic d="M18 15l-6-6-6 6" /></button>
-          <button className="ic" aria-label={`Descer ${a.titulo}`} disabled={!podeDescer} onClick={() => onMover(1)}><Ic d="M6 9l6 6 6-6" /></button>
-          <button className="ic" aria-label={`Editar ${a.titulo}`} onClick={onEditar}><Ic d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4zM12 20h9" /></button>
+          {organizando ? (
+            <>
+              <button className="ic" aria-label={`Subir ${a.titulo}`} disabled={!podeSubir} onClick={() => onMover(-1)}><Ic d="M18 15l-6-6-6 6" /></button>
+              <button className="ic" aria-label={`Descer ${a.titulo}`} disabled={!podeDescer} onClick={() => onMover(1)}><Ic d="M6 9l6 6 6-6" /></button>
+            </>
+          ) : (
+            <button className="ic" aria-label={`Editar ${a.titulo}`} onClick={onEditar}><Ic d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4zM12 20h9" /></button>
+          )}
         </span>
       </div>
       <h3>{a.titulo}</h3>
@@ -236,12 +246,15 @@ function Cartao({ uid, a, autoTexto, podeSubir, podeDescer, onMover, onEditar, o
         <button className="btn claro arquivar" onClick={onArquivar}>Arquivar</button>
       ) : a.auto?.tipos?.length ? (
         <p className="auto-info">Conta sozinho: {autoTexto}</p>
-      ) : (
+      ) : somando ? (
         <form onSubmit={somar}>
-          <input inputMode="decimal" value={valor} onChange={(e) => setValor(e.target.value)}
+          <input inputMode="decimal" value={valor} onChange={(e) => setValor(e.target.value)} autoFocus
+            onKeyDown={(e) => e.key === 'Escape' && setSomando(false)}
             placeholder={un ? 'Quantos a mais' : 'Valor guardado'} aria-label={`Somar em ${a.titulo}`} />
           <button className="btn">{un ? 'Somar' : 'Guardar'}</button>
         </form>
+      ) : (
+        <button className="somar" onClick={() => setSomando(true)}>{un ? '+ Somar' : '+ Guardar valor'}</button>
       )}
     </article>
   )
@@ -263,6 +276,7 @@ export function Ano({ uid }: { uid: string }) {
   const toast = useToast()
   const [criando, setCriando] = useState(false)
   const [editando, setEditando] = useState<string | null>(null)
+  const [organizando, setOrganizando] = useState(false)
 
   const porOrdem = anuais.itens.slice().sort((a, b) => (a.ordem || 0) - (b.ordem || 0))
   const faltando = porOrdem.filter((a) => !a.arquivada && !batida(a))
@@ -321,7 +335,15 @@ export function Ano({ uid }: { uid: string }) {
       <main className="largura conteudo">
         <ListaRetros uid={uid} />
         {!criando && (visiveis.length > 0 || arquivadas.length > 0) && (
-          <button className="btn nova-anual" onClick={() => { setCriando(true); setEditando(null) }}>+ Nova meta do ano</button>
+          <div className="barra-ano">
+            {!organizando && <button className="btn nova-anual" onClick={() => { setCriando(true); setEditando(null) }}>+ Nova meta do ano</button>}
+            {visiveis.length > 1 && (
+              <button className={'btn ' + (organizando ? 'verde' : 'claro')} aria-pressed={organizando}
+                onClick={() => { setOrganizando(!organizando); setEditando(null) }}>
+                {organizando ? 'Pronto' : 'Organizar'}
+              </button>
+            )}
+          </div>
         )}
         {anuais.pronto && !visiveis.length && !criando && (
           <div className="vazio">
@@ -338,7 +360,7 @@ export function Ano({ uid }: { uid: string }) {
             const grupo = batida(a) ? batidas : faltando
             const i = grupo.indexOf(a)
             return (
-              <Cartao key={a.id} uid={uid} a={a} autoTexto={autoTexto(a)}
+              <Cartao key={a.id} uid={uid} a={a} autoTexto={autoTexto(a)} organizando={organizando}
                 podeSubir={i > 0} podeDescer={i < grupo.length - 1}
                 onMover={(dir) => mover(a, dir)}
                 onEditar={() => { setEditando(a.id); setCriando(false) }}

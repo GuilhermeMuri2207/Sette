@@ -88,13 +88,6 @@ input, select { accent-color: var(--cobalto); }
 @media (max-width: 480px) { .gasto form { grid-template-columns: 1fr 1fr; } .gasto form .btn { grid-column: 1 / -1; } }
 
 /* Nova meta */
-.nova { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 10px; background: var(--folha); padding: 12px; border-radius: 14px; box-shadow: 0 0 0 1.5px var(--linha); }
-.nova > input { grid-column: 1 / -1; height: 48px; border-radius: var(--raio); border: 0; background: transparent; padding: 0 6px; font-size: 18px; }
-.nova > input::placeholder { color: var(--grafite); }
-.nova .linha { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
-.nova select { height: 44px; border-radius: var(--raio); border: 1.5px solid var(--linha); background: var(--folha); padding: 0 10px; font-size: 15px; }
-.nova label { display: flex; align-items: center; gap: 8px; font-size: 15px; min-height: 44px; color: var(--grafite); }
-.nova input[type=checkbox] { width: 20px; height: 20px; }
 
 .vazio { border: 1.5px dashed var(--linha); border-radius: 14px; padding: 22px; margin-top: 18px; text-align: center; }
 .vazio p { margin: 0 0 12px; color: var(--grafite); }
@@ -109,7 +102,8 @@ li { display: flex; align-items: center; gap: 4px; border-bottom: 1px solid var(
 li .ck { width: 44px; height: 44px; flex: none; display: grid; place-items: center; border: 0; background: none; padding: 0; }
 li .ck span { width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--grafite); display: grid; place-items: center; color: #fff; font-size: 14px; font-weight: 700; transition: background .15s, border-color .15s; }
 li.ok .ck span { background: var(--cobalto); border-color: var(--cobalto); }
-li .tx { flex: 1; padding: 8px 0; }
+li .tx { flex: 1; padding: 10px 0; min-height: 52px; border: 0; background: none; text-align: left; font: inherit; color: inherit; cursor: pointer; display: flex; flex-direction: column; justify-content: center; border-radius: 6px; }
+li .tx:active { background: color-mix(in srgb, var(--tinta) 5%, transparent); }
 li.ok .tx > div { text-decoration: line-through; text-decoration-color: var(--cobalto); text-decoration-thickness: 2px; color: var(--grafite); }
 li .tx small { display: block; color: var(--grafite); font-size: 13px; }
 li .tx small.pend { color: var(--sinal); }
@@ -117,7 +111,6 @@ li .ic { width: 40px; height: 44px; flex: none; border: 0; background: none; bor
 li:hover .ic, li .ic:focus-visible { opacity: 1; }
 li .ic:hover { color: var(--tinta); background: var(--folha); }
 li .ic.on { color: var(--cobalto); opacity: 1; }
-li input.ed { flex: 1; height: 40px; border: 1.5px solid var(--cobalto); border-radius: var(--raio); padding: 0 10px; background: var(--folha); font-size: 16px; margin-right: 8px; }
 
 /* Histórico */
 .hist { margin-top: 48px; padding-top: 22px; border-top: 1.5px solid var(--tinta); }
@@ -278,10 +271,6 @@ li .tx small.info .pend { color: var(--sinal); }
 .chip-dia.hoje { background: var(--cobalto); color: #fff; }
 .chip-dia.atr { background: color-mix(in srgb, var(--sinal) 16%, transparent); color: var(--sinal); }
 li.atrasada .ck span { border-color: var(--sinal); }
-.ed-grupo { flex: 1; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; padding: 6px 0; }
-.ed-grupo .ed { flex: 1 1 200px; }
-.ed-grupo select { height: 40px; border-radius: var(--raio); border: 1.5px solid var(--linha); background: var(--folha); padding: 0 8px; font-size: 14px; }
-.ed-grupo .ok-ed { height: 40px; padding: 0 14px; }
 .pra-hoje h2 b { background: var(--cobalto) !important; }
 .pra-hoje { background: var(--folha); border-radius: 14px; padding: 12px 16px 4px; box-shadow: 0 0 0 2px var(--cobalto); }
 .pra-hoje ul { border-top: 0 !important; }
@@ -318,7 +307,8 @@ li.atrasada .ck span { border-color: var(--sinal); }
 .registrar label { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--grafite); font-weight: 600; }
 .registrar select { height: 44px; border-radius: var(--raio); border: 1.5px solid var(--linha); background: var(--folha); padding: 0 10px; font-size: 15px; }
 .botoes-treino { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
-.botoes-treino .btn { height: 52px; font-size: 16px; }
+.botoes-treino .btn { height: 48px; font-size: 16px; background: var(--folha); color: var(--tinta); box-shadow: inset 0 0 0 1.5px var(--linha), inset 4px 0 0 var(--cor); }
+.botoes-treino .btn span { color: var(--cor); font-weight: 800; margin-right: 2px; }
 
 .tipos-edit { display: flex; flex-direction: column; gap: 2px; }
 .tipo-linha { display: flex; align-items: center; gap: 6px; min-height: 52px; border-bottom: 1px solid var(--linha); }
@@ -540,3 +530,38 @@ li.atrasada .ck span { border-color: var(--sinal); }
 .apagar-conta form { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
 .apagar-conta input { height: 44px; width: min(100%, 240px); border: 1.5px solid var(--linha); border-radius: var(--raio); background: var(--folha); padding: 0 12px; font-size: 16px; letter-spacing: 0.08em; }
 .btn.perigo-cheio { background: var(--sinal); color: #fff; margin-top: 4px; }
+
+/* Nova meta: uma linha só; as opções aparecem quando começa a digitar */
+.nova { background: var(--folha); padding: 6px 6px 6px 14px; border-radius: 14px; box-shadow: 0 0 0 1.5px var(--linha); transition: box-shadow .15s; }
+.nova.aberta, .nova:focus-within { box-shadow: 0 0 0 2px var(--cobalto); }
+.nova-topo { display: flex; align-items: center; gap: 8px; }
+.nova-topo input { flex: 1; height: 44px; border: 0; background: transparent; padding: 0; font-size: 17px; outline: none; }
+.nova-topo input::placeholder { color: var(--grafite); font-weight: 500; }
+.nova-topo .btn { height: 40px; padding: 0 14px; }
+.nova .linha { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; padding: 8px 0 4px; }
+.nova select { height: 40px; border-radius: var(--raio); border: 1.5px solid var(--linha); background: var(--folha); padding: 0 10px; font-size: 15px; }
+.nova label { display: flex; align-items: center; gap: 8px; font-size: 15px; min-height: 40px; color: var(--grafite); }
+.nova input[type=checkbox] { width: 20px; height: 20px; }
+li .tx small.info .rep { color: var(--cobalto); display: inline-flex; }
+
+/* Folha de edição da meta (sobe de baixo) */
+.folha-fundo { position: fixed; inset: 0; z-index: 20; background: rgb(8 12 28 / 0.45); display: flex; align-items: flex-end; justify-content: center; animation: fundo-entra .15s ease-out; }
+.folha { width: 100%; max-width: 560px; background: var(--papel); border-radius: 20px 20px 0 0; padding: 8px 20px calc(20px + env(safe-area-inset-bottom)); box-shadow: 0 -8px 30px rgb(0 0 0 / 0.2); animation: folha-sobe .2s ease-out; outline: none; max-height: 92vh; overflow-y: auto; }
+.folha-pegador { width: 40px; height: 5px; border-radius: 3px; background: var(--linha); margin: 0 auto 14px; }
+.folha form { display: flex; flex-direction: column; gap: 14px; }
+.folha .campo { display: flex; flex-direction: column; gap: 6px; }
+.folha .campo > span { font-size: 13px; font-weight: 600; color: var(--grafite); display: flex; align-items: center; gap: 8px; }
+.folha .campo > span b { width: 4px; height: 14px; border-radius: 2px; }
+.folha input:not([type=checkbox]), .folha select { height: 46px; border-radius: var(--raio); border: 1.5px solid var(--linha); background: var(--folha); padding: 0 12px; font-size: 16px; width: 100%; }
+.folha input:not([type=checkbox]):focus, .folha select:focus { border-color: var(--cobalto); outline: none; }
+.folha .duas { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.folha .interruptor { margin: 0; }
+.folha-botoes { display: flex; gap: 8px; margin-top: 4px; }
+.folha-botoes .btn:last-child { flex: 1; }
+@keyframes folha-sobe { from { transform: translateY(40px); opacity: 0; } }
+@keyframes fundo-entra { from { opacity: 0; } }
+
+/* Ano: barra com "Nova meta" + "Organizar" e o botão discreto de somar */
+.barra-ano { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+.barra-ano .nova-anual { margin-bottom: 0; }
+.ano .somar { margin-top: 12px; height: 40px; padding: 0 14px; border-radius: var(--raio); border: 0; background: var(--cobalto-claro); color: var(--cobalto); font-weight: 600; font-size: 15px; }
