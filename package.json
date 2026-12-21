@@ -1,7 +1,7 @@
 {
   "name": "sette",
   "private": true,
-  "version": "0.10.0",
+  "version": "0.10.1",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -13,7 +13,7 @@
     "test:tudo": "vitest run && playwright test"
   },
   "dependencies": {
-    "firebase": "^11.0.0",
+    "firebase": "^13.5.1",
     "react": "^18.3.1",
     "react-dom": "^18.3.1"
   },
